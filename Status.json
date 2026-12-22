@@ -1,0 +1,49 @@
+{
+  "games": [
+    {
+      "name": "Degrade",
+      "description": "Harsh open-world survival with real stakes. Loot, build, and take what's yours before someone takes it from you.",
+      "status": "🟣 Dev",
+      "iconUrl": "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/Degrade.png",
+      "changelog": [
+        "None"
+      ]
+    },
+    {
+      "name": "Operation One",
+      "description": "You are deployed in a military operation with the purpose of securing a building, details remain limited. You are sent to your death in this 4v4 dark themed FPS.",
+      "status": "🔴 Detected",
+      "iconUrl": "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/OperationOne.png",
+      "changelog": [
+        "None"
+      ]
+    },
+    {
+      "name": "Hush",
+      "description": "The town has been taken over by monsters, you emerge from the sewers after hiding for so long. Seems like they hunt with sound. Sneak in, loot, and get out before they hear you.",
+      "status": "🟣 Dev",
+      "iconUrl": "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/Hush.png",
+      "changelog": [
+        "None"
+      ]
+    },
+    {
+      "name": "Universal",
+      "description": "Universal script for all games.",
+      "status": "🟣 Dev",
+      "iconUrl": "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/Universal.png",
+      "changelog": [
+        "None"
+      ]
+    },
+    {
+      "name": "Fust Survival",
+      "description": "Survive. Build. Raid. Wash up on the beach with a rock and a torch, gather wood, stone and ore, craft tools, smelt metal in your furnace and build a base worth raiding. Your progress saves on your server until the weekly Friday wipe. Early access: new features every update!",
+      "status": "🟣 Dev",
+      "iconUrl": "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/Fust.png",
+      "changelog": [
+        "None"
+      ]
+    }
+  ]
+}
