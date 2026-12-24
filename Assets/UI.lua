@@ -14,7 +14,7 @@ end
 
 local Themes = {
 	Dark = {
-		Accent = Color3.fromRGB(65, 145, 255),
+		Accent = Color3.fromRGB(129, 136, 236),
 		Background = Color3.fromRGB(12, 17, 25),
 		BackgroundTransparency = 0.08,
 		Outline = Color3.fromRGB(39, 57, 79),
@@ -33,7 +33,7 @@ local Themes = {
 		TitleStart = Color3.fromRGB(235, 243, 255),
 	},
 	Light = {
-		Accent = Color3.fromRGB(32, 107, 220),
+		Accent = Color3.fromRGB(129, 136, 236),
 		Background = Color3.fromRGB(244, 248, 253),
 		BackgroundTransparency = 0.08,
 		Outline = Color3.fromRGB(195, 210, 228),
@@ -1751,6 +1751,7 @@ do
 	Watermark.SetVisible(true)
 end
 
+local MenuOpen = false
 local TargetHuds = {}
 local TargetHud = {}
 TargetHud.__index = TargetHud
@@ -1880,7 +1881,10 @@ local function CreateTargetHud()
 	end))
 
 	Own(RunService.RenderStepped:Connect(function(Dt)
-		local ShouldShow = Self.Visible and Self.Target ~= nil and Self.Target.Parent ~= nil
+		local TargetParent = Self.Target
+		if typeof(TargetParent) == "Instance" and TargetParent:IsA("Player") then TargetParent = TargetParent.Character end
+		local HasTarget = TargetParent ~= nil and TargetParent.Parent ~= nil
+		local ShouldShow = MenuOpen or (Self.Visible and HasTarget)
 		if ShouldShow ~= Self.Shown then
 			Self.Shown = ShouldShow
 			Self.Token += 1
@@ -1894,15 +1898,29 @@ local function CreateTargetHud()
 				end)
 			end
 		end
-		if not Frame.Visible or not Self.Target then return end
-
-		local Player = Self.Target
-		local Character = Player.Character
-		local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+		if not Frame.Visible then return end
+		local Target = Self.Target
+		local IsPlayer = typeof(Target) == "Instance" and Target:IsA("Player")
+		local Character = IsPlayer and Target.Character or Target
+		local HasTarget = Character and Character.Parent ~= nil
+		if not HasTarget then
+			Avatar.Visible = false
+			Avatar.Image = ""
+			DisplayName.Text = "None"
+			DistanceText.Text = ""
+			Details.Text = ""
+			Track.Visible = false
+			return
+		end
+		Track.Visible = true
+		Avatar.Visible = IsPlayer
+		DisplayName.Text = IsPlayer and Target.DisplayName or "AI"
+		local Humanoid = Character:FindFirstChildOfClass("Humanoid")
 		local Health = Humanoid and Humanoid.Health or 0
 		local MaxHealth = Humanoid and math.max(Humanoid.MaxHealth, 1) or 100
 		local Percent = math.clamp(Health / MaxHealth, 0, 1)
 
+		Track.Visible = true
 		Self.DisplayedHealth += (Percent - Self.DisplayedHealth) * math.min(1, Dt * 14)
 		Fill.Size = UDim2.fromScale(Self.DisplayedHealth, 1)
 		if Percent < Self.LastHealth - 0.001 then
@@ -1914,31 +1932,43 @@ local function CreateTargetHud()
 		end
 		Self.LastHealth = Percent
 
-		local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+		local Root = Character:FindFirstChild("HumanoidRootPart")
 		local LocalRoot = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 		local Meters = (Root and LocalRoot) and math.floor((Root.Position - LocalRoot.Position).Magnitude / 3.5714 + 0.5) or 0
 		DistanceText.Text = string.format('%d<font color="#%s">m</font>', Meters, Theme.SubText:ToHex())
 
-		local Parts = { "@" .. Player.Name }
-		local Tool = Character and Character:FindFirstChildOfClass("Tool")
+		local Parts = {}
+		if IsPlayer then table.insert(Parts, "@" .. Target.Name) end
+		local Tool = Character:FindFirstChildOfClass("Tool")
 		if Tool then table.insert(Parts, Tool.Name) end
 		Details.Text = table.concat(Parts, "  ·  ")
 	end))
 
-	function Self:SetTarget(Player)
-		if Player == self.Target then return self end
-		self.Target = Player
-		if Player then
-			DisplayName.Text = Player.DisplayName
-			Avatar.Image = ""
-			GetAvatar(Player.UserId, function(Image)
-				if self.Target == Player then Avatar.Image = Image end
+	function Self:SetTarget(Target)
+		if Target == self.Target then return self end
+		self.Target = Target
+		Avatar.Image = ""
+		local IsPlayer = typeof(Target) == "Instance" and Target:IsA("Player")
+		local Character = IsPlayer and Target.Character or Target
+		Avatar.Visible = IsPlayer
+		Track.Visible = Target ~= nil
+		if IsPlayer then
+			DisplayName.Text = Target.DisplayName
+			GetAvatar(Target.UserId, function(Image)
+				if self.Target == Target then Avatar.Image = Image end
 			end)
-			local Humanoid = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
-			local Percent = Humanoid and math.clamp(Humanoid.Health / math.max(Humanoid.MaxHealth, 1), 0, 1) or 1
-			self.DisplayedHealth, self.LastHealth = Percent, Percent
-			Ghost.Size = UDim2.fromScale(Percent, 1)
+		elseif Target then
+			DisplayName.Text = "AI"
+		else
+			DisplayName.Text = "None"
+			Details.Text = ""
+			DistanceText.Text = ""
 		end
+		local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+		local Percent = Humanoid and math.clamp(Humanoid.Health / math.max(Humanoid.MaxHealth, 1), 0, 1) or 1
+		self.DisplayedHealth, self.LastHealth = Percent, Percent
+		Ghost.Size = UDim2.fromScale(Percent, 1)
+		Fill.Size = UDim2.fromScale(Percent, 1)
 		return self
 	end
 
@@ -3057,7 +3087,6 @@ local function SetTransparency(Percent)
 end
 
 local MenuKey = Enum.KeyCode.RightShift
-local MenuOpen = false
 local MenuToken = 0
 
 local function SetMenuOpen(V)
@@ -3204,7 +3233,7 @@ local function HasRealParts(Model)
 	return false
 end
 
-local function BuildEspPreviewWindow(S, VisualsTab)
+local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	local PreviewWidth, Gap = 250, 10
 	local PreviewDistance = "24m"
 	local TextSizeEsp, TextStep = 12, 13
@@ -3215,6 +3244,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 		Size = UDim2.fromOffset(PreviewWidth, WindowSize.Y),
 		GroupTransparency = 1,
 		Visible = false,
+		Active = true,
 		Parent = ScreenGui,
 		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
 	}, { Corner(8), Stroke("Outline") })
@@ -3682,7 +3712,12 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 
 	local Angle, Pitch = 0, 0.8
 	local Distance, TargetDistance = CameraDistance, CameraDistance
+	local DraggedElement
+	local PreviewBoxCenter = Vector2.zero
 	local Orbiting, LastInteraction, LastMouse = false, -math.huge, Vector2.zero
+	for _, TextObject in Texts do TextObject.Active = true end
+	HbOutline.Active = true
+	HbFill.Active = true
 	local MinDistance, MaxDistance = 6, 20
 
 	cloneref(game:GetService("ContextActionService")):BindActionAtPriority("NyxonPreviewZoom", function()
@@ -3695,25 +3730,56 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 	Connect(UserInputService.InputBegan, function(Input)
 		if Input.UserInputType == Enum.UserInputType.MouseButton1 and PreviewWindow.Visible
 			and PointInFrame(MouseLocation(), Canvas) then
-			Orbiting = true
-			LastMouse = MouseLocation()
+			local Mouse = MouseLocation()
+			local function Hit(Element)
+				return Element.Visible and PointInFrame(Mouse, Element)
+			end
+			for Key, TextObject in Texts do
+				if Hit(TextObject) then
+					DraggedElement = Key
+					break
+				end
+			end
+			if not DraggedElement and (Hit(HbOutline) or Hit(HbFill)) then DraggedElement = "Healthbar" end
+			if not DraggedElement then
+				Orbiting = true
+				LastMouse = Mouse
+			end
 			LastInteraction = os.clock()
 		end
 	end)
 	Connect(UserInputService.InputEnded, function(Input)
-		if Input.UserInputType == Enum.UserInputType.MouseButton1 and Orbiting then
-			Orbiting = false
-			LastInteraction = os.clock()
+		if Input.UserInputType == Enum.UserInputType.MouseButton1 then
+			DraggedElement = nil
+			if Orbiting then
+				Orbiting = false
+				LastInteraction = os.clock()
+			end
 		end
 	end)
 	Connect(UserInputService.InputChanged, function(Input)
-		if Orbiting and Input.UserInputType == Enum.UserInputType.MouseMovement then
+		if Input.UserInputType == Enum.UserInputType.MouseMovement then
 			local Mouse = MouseLocation()
-			local Delta = Mouse - LastMouse
-			LastMouse = Mouse
-			Angle = (Angle - Delta.X * 0.012) % (math.pi * 2)
-			Pitch = math.clamp(Pitch + Delta.Y * 0.03, -2.5, 4)
-			LastInteraction = os.clock()
+			if DraggedElement and PreviewWindow.Visible then
+				local TextObject = Texts[DraggedElement]
+				local IsPositioned = DraggedElement == "Healthbar" and (HbOutline.Visible or HbFill.Visible) or TextObject and TextObject.Visible
+				if IsPositioned and PointInFrame(Mouse, Canvas) then
+					local DeltaX, DeltaY = Mouse.X - Canvas.AbsolutePosition.X - PreviewBoxCenter.X, Mouse.Y - Canvas.AbsolutePosition.Y - PreviewBoxCenter.Y
+					local Position = math.abs(DeltaX) > math.abs(DeltaY) and (DeltaX < 0 and "Left" or "Right") or (DeltaY < 0 and "Top" or "Bottom")
+					if S[DraggedElement].Position ~= Position then
+						S[DraggedElement].Position = Position
+						if OnPositionChanged then OnPositionChanged(DraggedElement, Position) end
+					end
+				end
+				LastMouse = Mouse
+				LastInteraction = os.clock()
+			elseif Orbiting then
+				local Delta = Mouse - LastMouse
+				LastMouse = Mouse
+				Angle = (Angle - Delta.X * 0.012) % (math.pi * 2)
+				Pitch = math.clamp(Pitch + Delta.Y * 0.03, -2.5, 4)
+				LastInteraction = os.clock()
+			end
 		elseif Input.UserInputType == Enum.UserInputType.MouseWheel and PreviewWindow.Visible
 			and PointInFrame(MouseLocation(), Canvas) then
 			TargetDistance = math.clamp(TargetDistance - Input.Position.Z * 1.2, MinDistance, MaxDistance)
@@ -3808,6 +3874,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 			Bx, By, Bw, Bh = math.floor(MinX + 0.5), math.floor(MinY + 0.5), math.floor(MaxX - MinX + 0.5), math.floor(MaxY - MinY + 0.5)
 		end
 
+		PreviewBoxCenter = Vector2.new(Bx + Bw / 2, By + Bh / 2)
 		local Humanoid = CloneHumanoid
 		local RealHumanoid = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 		local MaxHealth = (RealHumanoid and RealHumanoid.MaxHealth) or (Humanoid and Humanoid.MaxHealth) or 100
@@ -3945,6 +4012,7 @@ Library = {
 	Translatable = Translatable,
 	OnLanguage = OnLanguage,
 	SetMenuOpen = SetMenuOpen,
+	IsMenuOpen = function() return MenuOpen end,
 	SetAccent = SetAccent,
 	SetLanguage = SetLanguage,
 	SetTransparency = SetTransparency,
