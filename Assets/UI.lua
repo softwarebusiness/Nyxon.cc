@@ -8,45 +8,45 @@ local TextService = cloneref(game:GetService("TextService"))
 local HttpService = cloneref(game:GetService("HttpService"))
 
 local Env = (getgenv and getgenv()) or _G
-if Env.NatsukiUI and Env.NatsukiUI.Unload then
-	pcall(Env.NatsukiUI.Unload)
+if Env.NyxonUI and Env.NyxonUI.Unload then
+	pcall(Env.NyxonUI.Unload)
 end
 
 local Themes = {
 	Dark = {
-		Accent = Color3.fromRGB(255, 182, 193),
-		Background = Color3.fromRGB(5, 5, 5),
+		Accent = Color3.fromRGB(65, 145, 255),
+		Background = Color3.fromRGB(12, 17, 25),
 		BackgroundTransparency = 0.08,
-		Outline = Color3.fromRGB(62, 62, 62),
-		Panel = Color3.fromRGB(17, 17, 17),
+		Outline = Color3.fromRGB(39, 57, 79),
+		Panel = Color3.fromRGB(20, 28, 40),
 		PanelTransparency = 0.25,
-		Element = Color3.fromRGB(11, 11, 11),
-		Border = Color3.fromRGB(40, 40, 40),
-		Line = Color3.fromRGB(36, 36, 36),
-		Text = Color3.fromRGB(240, 240, 240),
-		SubText = Color3.fromRGB(140, 140, 140),
-		ValueText = Color3.fromRGB(165, 165, 165),
-		Hover = Color3.fromRGB(195, 195, 195),
-		KeyHover = Color3.fromRGB(72, 72, 72),
-		Check = Color3.fromRGB(12, 12, 12),
+		Element = Color3.fromRGB(16, 23, 34),
+		Border = Color3.fromRGB(39, 57, 79),
+		Line = Color3.fromRGB(30, 43, 60),
+		Text = Color3.fromRGB(235, 243, 255),
+		SubText = Color3.fromRGB(139, 159, 185),
+		ValueText = Color3.fromRGB(166, 185, 210),
+		Hover = Color3.fromRGB(173, 207, 255),
+		KeyHover = Color3.fromRGB(55, 90, 138),
+		Check = Color3.fromRGB(12, 18, 28),
 		Knob = Color3.fromRGB(255, 255, 255),
-		TitleStart = Color3.fromRGB(255, 255, 255),
+		TitleStart = Color3.fromRGB(235, 243, 255),
 	},
 	Light = {
-		Accent = Color3.fromRGB(240, 128, 155),
-		Background = Color3.fromRGB(246, 246, 248),
+		Accent = Color3.fromRGB(32, 107, 220),
+		Background = Color3.fromRGB(244, 248, 253),
 		BackgroundTransparency = 0.08,
-		Outline = Color3.fromRGB(205, 205, 212),
+		Outline = Color3.fromRGB(195, 210, 228),
 		Panel = Color3.fromRGB(255, 255, 255),
 		PanelTransparency = 0.15,
-		Element = Color3.fromRGB(236, 236, 240),
-		Border = Color3.fromRGB(214, 214, 220),
-		Line = Color3.fromRGB(224, 224, 229),
-		Text = Color3.fromRGB(28, 28, 32),
-		SubText = Color3.fromRGB(125, 125, 134),
-		ValueText = Color3.fromRGB(95, 95, 104),
-		Hover = Color3.fromRGB(70, 70, 78),
-		KeyHover = Color3.fromRGB(170, 170, 178),
+		Element = Color3.fromRGB(231, 239, 249),
+		Border = Color3.fromRGB(202, 216, 232),
+		Line = Color3.fromRGB(214, 225, 239),
+		Text = Color3.fromRGB(25, 36, 51),
+		SubText = Color3.fromRGB(99, 117, 140),
+		ValueText = Color3.fromRGB(74, 94, 120),
+		Hover = Color3.fromRGB(38, 79, 136),
+		KeyHover = Color3.fromRGB(157, 185, 220),
 		Check = Color3.fromRGB(255, 255, 255),
 		Knob = Color3.fromRGB(255, 255, 255),
 		TitleStart = Color3.fromRGB(40, 40, 46),
@@ -351,7 +351,7 @@ end
 
 local Icons = { Cache = {} }
 local IconSource = "https://wsrv.nl/?url=api.iconify.design/lucide/%s.svg%%3Fcolor%%3Dwhite&w=64&h=64&output=png"
-local IconFolder = "Natsuki/icons"
+local IconFolder = "Nyxon/icons"
 local IconNames = {
 	"swords", "eye", "ellipsis", "palette", "settings", "chevron-down", "check",
 	"info", "circle-check", "triangle-alert", "circle-x",
@@ -383,7 +383,7 @@ end
 do
 	if makefolder and isfolder then
 		pcall(function()
-			if not isfolder("natsuki") then makefolder("natsuki") end
+			if not isfolder("Nyxon") then makefolder("Nyxon") end
 			if not isfolder(IconFolder) then makefolder(IconFolder) end
 		end)
 	end
@@ -428,45 +428,37 @@ local function Icon(Name, Size, Props)
 	return Img
 end
 
-if not isfolder("Natsuki") then makefolder("Natsuki") end
-if not isfolder("Natsuki/assets") then makefolder("Natsuki/assets") end
-if not isfile("Natsuki/assets/Natsuki.faggot") then
-	writefile("Natsuki/assets/Natsuki.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/natsuki.png"))
-end
-if not isfile("Natsuki/assets/Monika.faggot") then
-	writefile("Natsuki/assets/Monika.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/Monika.png"))
-end
-if not isfile("Natsuki/assets/Sayori.faggot") then
-	writefile("Natsuki/assets/Sayori.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/Sayori.png"))
-end
-if not isfile("Natsuki/assets/Armyane.faggot") then
-	writefile("Natsuki/assets/Armyane.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/Armyane.png"))
-end
-if not isfile("Natsuki/assets/Dvizuha.faggot") then
-	writefile("Natsuki/assets/Dvizuha.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/Dvizuha.png"))
-end
-if not isfile("Natsuki/assets/Wypher.faggot") then
-	writefile("Natsuki/assets/Wypher.faggot", game:HttpGet("https://raw.githubusercontent.com/softwarebusiness/Natsuki/refs/heads/main/Wypher.png"))
-end
+if not isfolder("Nyxon") then makefolder("Nyxon") end
+if not isfolder("Nyxon/assets") then makefolder("Nyxon/assets") end
 
-local EspImages = { "Natsuki", "Monika", "Sayori", "Armyane", "Dvizuha", "Wypher" }
+local EspImages = { "DaitakuHelios", "Baiden", "Lion", "SeiunSky", "TvarSuka", "Eq" }
+local EspAssetSource = "https://raw.githubusercontent.com/softwarebusiness/Nyxon.cc/refs/heads/main/Assets/%s.png"
+for _, Name in EspImages do
+	local Path = "Nyxon/assets/" .. Name .. ".png"
+	if not isfile(Path) then
+		local Ok, Data = pcall(function() return game:HttpGet(EspAssetSource:format(Name)) end)
+		if Ok and type(Data) == "string" and Data:sub(1, 8) == "\137PNG\r\n\26\n" then
+			pcall(writefile, Path, Data)
+		end
+	end
+end
 local EspPositions = { "Top", "Bottom", "Left", "Right" }
 
 local EspImageCache = {}
 local function EspImageAsset(Name)
 	if EspImageCache[Name] ~= nil then return EspImageCache[Name] or nil end
 	local Ok, Asset = pcall(function()
-		local Dst = "Natsuki/esp/" .. Name .. ".png"
-		if not isfolder("Natsuki/esp") then makefolder("Natsuki/esp") end
-		if not isfile(Dst) then writefile(Dst, readfile("Natsuki/assets/" .. Name .. ".faggot")) end
-		return getcustomasset(Dst)
+		if not table.find(EspImages, Name) then return nil end
+		local Path = "Nyxon/assets/" .. Name .. ".png"
+		if not isfile(Path) then return nil end
+		return getcustomasset(Path)
 	end)
 	EspImageCache[Name] = Ok and Asset or false
 	return Ok and Asset or nil
 end
 
 local ScreenGui = Create("ScreenGui", {
-	Name = "Natsuki",
+	Name = "Nyxon",
 	IgnoreGuiInset = true,
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -496,13 +488,13 @@ local MainScale = Create("UIScale", { Scale = 0.96, Parent = Main })
 local Blur = { Enabled = true, Targets = {} }
 do
 	for _, D in Lighting:GetChildren() do
-		if D:IsA("DepthOfFieldEffect") and D.Name == "NatsukiBlur" then
+		if D:IsA("DepthOfFieldEffect") and D.Name == "NyxonBlur" then
 			D:Destroy()
 		end
 	end
 
 	local Dof = Create("DepthOfFieldEffect", {
-		Name = "NatsukiBlur",
+		Name = "NyxonBlur",
 		FarIntensity = 0,
 		FocusDistance = 51.6,
 		InFocusRadius = 50,
@@ -514,7 +506,7 @@ do
 
 	function Blur.Add(Frame)
 		local Part = Create("Part", {
-			Name = "NatsukiBlurPart",
+			Name = "NyxonBlurPart",
 			Anchored = true,
 			CanCollide = false,
 			CanQuery = false,
@@ -585,7 +577,7 @@ local TopBar = Create("Frame", {
 })
 do
 	local Title = Label({
-		Text = "Natsuki.pink",
+		Text = "Nyxon.cc",
 		FontFace = FontBold,
 		TextColor3 = Color3.new(1, 1, 1),
 		Position = UDim2.fromOffset(14, 0),
@@ -995,7 +987,7 @@ local function LogoBadge(Parent, Size, Position)
 		Parent = Badge,
 	})
 	local function Paint()
-		Gradient.Color = ColorSequence.new(Theme.Accent, Theme.Accent:Lerp(Color3.fromRGB(150, 40, 80), 0.45))
+		Gradient.Color = ColorSequence.new(Theme.Accent, Theme.Accent:Lerp(Color3.fromRGB(20, 65, 145), 0.45))
 	end
 	Paint()
 	OnTheme(Paint)
@@ -1067,7 +1059,7 @@ local function Notify(Opts)
 	}, { Corner(6), Stroke("Outline") })
 	LogoBadge(Card, 18, UDim2.fromOffset(12, 11))
 	GradientText({
-		Text = "Natsuki.pink",
+		Text = "Nyxon.cc",
 		AutomaticSize = Enum.AutomaticSize.X,
 		Position = UDim2.fromOffset(40, 10),
 		Size = UDim2.fromOffset(0, 20),
@@ -1467,7 +1459,7 @@ do
 	end
 
 	local function GradientTitle(Props)
-		Props.Text = "Natsuki.pink"
+		Props.Text = "Nyxon.cc"
 		Props.FontFace = FontBold
 		Props.TextColor3 = Color3.new(1, 1, 1)
 		Props.AutomaticSize = Enum.AutomaticSize.X
@@ -1487,14 +1479,14 @@ do
 
 	local function ReadUID()
 		local E = getgenv and getgenv()
-		local U = E and E.NatsukiUIDnigga
+		local U = E and (E.NyxonUID or E.NatsukiUIDnigga)
 		if type(U) == "string" and U ~= "" then return U end
 		if type(U) == "number" then return tostring(U) end
 		return "-1"
 	end
 	local function ReadRank()
 		local E = getgenv and getgenv()
-		local R = E and E.natsukiRANKnigga
+		local R = E and (E.NyxonRank or E.natsukiRANKnigga)
 		if type(R) == "string" and R ~= "" then return R end
 		if type(R) == "number" then return tostring(R) end
 		return "Developer"
@@ -2970,8 +2962,8 @@ local function SetAccent(Color)
 	end)
 end
 
-local ConfigFolder = "Natsuki/configs"
-local AutoloadFile = "Natsuki/autoload.txt"
+local ConfigFolder = "Nyxon/configs"
+local AutoloadFile = "Nyxon/autoload.txt"
 local Config = {}
 
 pcall(function()
@@ -3101,24 +3093,26 @@ local EspSettings = {
 	Maximal_Distance = 3000,
 	Box = { Enabled = false, Color = Color3.new(1, 1, 1), Transparency = 0 },
 	Box_Outline = { Enabled = false, Color = Color3.new(0, 0, 0), Transparency = 0, Outline_Size = 1 },
-	Healthbar = { Enabled = false, Position = "Left", Color = Color3.new(1, 1, 1), Color_Lerp = Color3.fromRGB(222, 123, 241) },
+	Healthbar = { Enabled = false, Position = "Left", Color = Color3.new(1, 1, 1), Color_Lerp = Color3.fromRGB(65, 145, 255) },
 	Name = { Enabled = false, Position = "Top", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0) },
 	Distance = { Enabled = false, Position = "Bottom", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0) },
 	Tool = { Enabled = false, Position = "Right", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0) },
 	Health = { Enabled = false, Position = "Right", Transparency = 0, OutlineColor = Color3.new(0, 0, 0) },
 	Skeleton = { Enabled = false, Color = Color3.new(1, 1, 1), Transparency = 0, Thickness = 1 },
-	Image = { Enabled = false, Image = "Natsuki" },
+	Image = { Enabled = false, Image = "DaitakuHelios" },
 }
+
+local Library
 
 local function Unload()
 	for _, C in Connections do C:Disconnect() end
 	table.clear(Connections)
-	pcall(function() cloneref(game:GetService("ContextActionService")):UnbindAction("NatsukiPreviewZoom") end)
+	pcall(function() cloneref(game:GetService("ContextActionService")):UnbindAction("NyxonPreviewZoom") end)
 	for _, Hud in table.clone(TargetHuds) do pcall(Hud.Destroy, Hud) end
 	for _, Target in Blur.Targets do Target.Part:Destroy() end
 	if Blur.Effect then Blur.Effect:Destroy() end
 	ScreenGui:Destroy()
-	Env.NatsukiUI = nil
+	if Env.NyxonUI == Library then Env.NyxonUI = nil end
 end
 
 local EspSkeleton = {
@@ -3307,7 +3301,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 		Parent = Canvas,
 	})
 
-	local Clone, CloneRoot, CloneHumanoid, CloneSource
+	local Clone, CloneRoot, CloneHumanoid, CloneSource, CloneSourceModel
 	local function FindRoot(Model)
 		if Model:FindFirstChild("HumanoidRootPart") then return Model.HumanoidRootPart end
 		if Model.PrimaryPart then return Model.PrimaryPart end
@@ -3515,7 +3509,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 
 	local function RebuildClone()
 		if Clone then Clone:Destroy() end
-		Clone, CloneRoot, CloneHumanoid, CloneSource = nil, nil, nil, nil
+		Clone, CloneRoot, CloneHumanoid, CloneSource, CloneSourceModel = nil, nil, nil, nil, nil
 
 		local Source, SourceKind = FindSourceModel()
 		if not Source then return end
@@ -3580,7 +3574,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 
 		Copy.Parent = ViewportFrame
 		Clone, CloneRoot = Copy, Root
-		CloneSource = SourceKind
+		CloneSource, CloneSourceModel = SourceKind, Source
 	end
 
 	local RebuildToken = 0
@@ -3647,7 +3641,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 			if Ent then
 				local Ok2, Entity = pcall(Ent.GetEntity, Players.LocalPlayer)
 				local Model = Ok2 and Entity and (Entity.Model or Entity.Character)
-				if Model and Model ~= CloneSource and Model.Parent then
+				if Model and Model.Parent and Model ~= CloneSourceModel then
 					QueueRebuild()
 				end
 			end
@@ -3691,7 +3685,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 	local Orbiting, LastInteraction, LastMouse = false, -math.huge, Vector2.zero
 	local MinDistance, MaxDistance = 6, 20
 
-	cloneref(game:GetService("ContextActionService")):BindActionAtPriority("NatsukiPreviewZoom", function()
+	cloneref(game:GetService("ContextActionService")):BindActionAtPriority("NyxonPreviewZoom", function()
 		if PreviewWindow.Visible and PointInFrame(MouseLocation(), Canvas) then
 			return Enum.ContextActionResult.Sink
 		end
@@ -3832,10 +3826,12 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 		BoxStroke.Transparency = S.Box.Transparency or 0
 		local OutlineOn = S.Box.Enabled and S.Box_Outline.Enabled
 		OutlineOuter.Visible, OutlineInner.Visible = OutlineOn, OutlineOn
-		Place(OutlineOuter, Bx - 1, By - 1, Bw + 2, Bh + 2)
-		Place(OutlineInner, Bx + 1, By + 1, Bw - 2, Bh - 2)
+		local OutlineSize = math.max(1, S.Box_Outline.Outline_Size or 1)
+		Place(OutlineOuter, Bx - OutlineSize, By - OutlineSize, Bw + OutlineSize * 2, Bh + OutlineSize * 2)
+		Place(OutlineInner, Bx + OutlineSize, By + OutlineSize, math.max(0, Bw - OutlineSize * 2), math.max(0, Bh - OutlineSize * 2))
 		for _, StrokeObject in { OutlineOuterStroke, OutlineInnerStroke } do
 			StrokeObject.Color = S.Box_Outline.Color
+			StrokeObject.Thickness = OutlineSize
 			StrokeObject.Transparency = S.Box_Outline.Transparency or 0
 		end
 
@@ -3928,7 +3924,7 @@ local function BuildEspPreviewWindow(S, VisualsTab)
 	end)
 end
 
-return {
+Library = {
 	Window = Window,
 	Notify = Notify,
 	Config = Config,
@@ -3957,3 +3953,6 @@ return {
 	Unload = Unload,
 	MenuKey = MenuKey,
 }
+
+Env.NyxonUI = Library
+return Library
