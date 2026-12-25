@@ -67,6 +67,7 @@ local BottombarHeight = 36
 
 local Connections = {}
 local Flags = {}
+local DropdownApis = {}
 
 local function Connect(Signal, Fn)
 	local C = Signal:Connect(Fn)
@@ -710,11 +711,22 @@ do
 			return {
 				X = math.floor(Main.Size.X.Offset),
 				Y = math.floor(Main.Size.Y.Offset),
+				Position = {
+					XScale = Main.Position.X.Scale,
+					XOffset = Main.Position.X.Offset,
+					YScale = Main.Position.Y.Scale,
+					YOffset = Main.Position.Y.Offset,
+				},
 			}
 		end,
 		Load = function(Data)
-			if type(Data) == "table" and type(Data.X) == "number" and type(Data.Y) == "number" then
+			if type(Data) ~= "table" then return end
+			if type(Data.X) == "number" and type(Data.Y) == "number" then
 				Main.Size = UDim2.fromOffset(Data.X, Data.Y)
+			end
+			local Position = Data.Position
+			if type(Position) == "table" and type(Position.XScale) == "number" and type(Position.XOffset) == "number" and type(Position.YScale) == "number" and type(Position.YOffset) == "number" then
+				Main.Position = UDim2.new(Position.XScale, Position.XOffset, Position.YScale, Position.YOffset)
 			end
 		end,
 	}
@@ -1773,11 +1785,12 @@ end
 local function CreateTargetHud()
 	local HudWidth, HudHeight = 260, 74
 	local Inset = GuiService:GetGuiInset().Y
+	local HudPosition = UDim2.new(0.5, 0, 1, -Inset - 150)
 
 	local Frame = Create("CanvasGroup", {
 		Name = "TargetHud",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -Inset - 150),
+		Position = HudPosition,
 		Size = UDim2.fromOffset(HudWidth, HudHeight),
 		GroupTransparency = 1,
 		Visible = false,
@@ -1849,6 +1862,7 @@ local function CreateTargetHud()
 
 	local Self = setmetatable({
 		Frame = Frame,
+		PositionValue = HudPosition,
 		Target = nil,
 		Visible = false,
 		Shown = false,
@@ -1874,11 +1888,31 @@ local function CreateTargetHud()
 			local Delta = Input.Position - DragStart
 			Frame.AnchorPoint = Vector2.zero
 			Frame.Position = UDim2.fromOffset(math.floor(StartPos.X + Delta.X), math.floor(StartPos.Y + Delta.Y))
+			Self.PositionValue = Frame.Position
 		end
 	end))
 	Own(UserInputService.InputEnded:Connect(function(Input)
 		if IsClick(Input) then Dragging = false end
 	end))
+
+	Flags["TargetHudPosition"] = {
+		Save = function()
+			return {
+				XScale = Self.PositionValue.X.Scale,
+				XOffset = Self.PositionValue.X.Offset,
+				YScale = Self.PositionValue.Y.Scale,
+				YOffset = Self.PositionValue.Y.Offset,
+				AnchorX = Frame.AnchorPoint.X,
+				AnchorY = Frame.AnchorPoint.Y,
+			}
+		end,
+		Load = function(Data)
+			if type(Data) ~= "table" or type(Data.XScale) ~= "number" or type(Data.XOffset) ~= "number" or type(Data.YScale) ~= "number" or type(Data.YOffset) ~= "number" then return end
+			Frame.AnchorPoint = Vector2.new(type(Data.AnchorX) == "number" and Data.AnchorX or 0, type(Data.AnchorY) == "number" and Data.AnchorY or 0)
+			Self.PositionValue = UDim2.new(Data.XScale, Data.XOffset, Data.YScale, Data.YOffset)
+			Frame.Position = Self.PositionValue
+		end,
+	}
 
 	Own(RunService.RenderStepped:Connect(function(Dt)
 		local TargetParent = Self.Target
@@ -1984,6 +2018,7 @@ end
 function TargetHud:SetPosition(Position)
 	self.Frame.AnchorPoint = Vector2.zero
 	self.Frame.Position = Position
+	self.PositionValue = Position
 	return self
 end
 
@@ -2595,8 +2630,8 @@ function Container:Dropdown(Name, Opts)
 		end
 	end)
 
-	local Api = {}
-	function Api.Set(V)
+	local Api = { Name = Name }
+	function Api.Set(V, Silent)
 		if Multi then
 			Selected = {}
 			for _, Opt in V or {} do Selected[Opt] = true end
@@ -2605,7 +2640,7 @@ function Container:Dropdown(Name, Opts)
 		end
 		Current.Text = Display()
 		Paint()
-		Fire()
+		if not Silent then Fire() end
 	end
 	function Api.Get()
 		if Multi then return SelectedValues() end
@@ -2630,6 +2665,7 @@ function Container:Dropdown(Name, Opts)
 	OnLanguage(function() Current.Text = Display() end)
 	Current.Text = Display()
 	Paint()
+	if Name then DropdownApis[Name] = Api end
 	return Api
 end
 
@@ -3234,7 +3270,7 @@ local function HasRealParts(Model)
 end
 
 local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
-	local PreviewWidth, Gap = 250, 10
+	local PreviewWidth, Gap = 280, 10
 	local PreviewDistance = "24m"
 	local TextSizeEsp, TextStep = 12, 13
 	local CameraDistance, CameraFov = 12.5, 40
@@ -3715,10 +3751,17 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	local DraggedElement
 	local PreviewBoxCenter = Vector2.zero
 	local Orbiting, LastInteraction, LastMouse = false, -math.huge, Vector2.zero
+	local DragOutline = Create("UIStroke", { Enabled = false, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Theme.Accent, Parent = Overlay })
+	local HoveredElement
+	local function PaintDragOutline()
+		DragOutline.Color = Theme.Accent
+		DragOutline.Enabled = HoveredElement ~= nil or DraggedElement ~= nil
+	end
+	OnTheme(PaintDragOutline)
 	for _, TextObject in Texts do TextObject.Active = true end
 	HbOutline.Active = true
 	HbFill.Active = true
-	local MinDistance, MaxDistance = 6, 20
+	local MinDistance, MaxDistance = 6, 28
 
 	cloneref(game:GetService("ContextActionService")):BindActionAtPriority("NyxonPreviewZoom", function()
 		if PreviewWindow.Visible and PointInFrame(MouseLocation(), Canvas) then
@@ -3727,21 +3770,27 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.ContextActionPriority.High.Value, Enum.UserInputType.MouseWheel)
 
+	local function ElementAt(Point)
+		for Key, TextObject in Texts do
+			if TextObject.Visible and PointInFrame(Point, TextObject) then return Key, TextObject end
+		end
+		if (HbOutline.Visible and PointInFrame(Point, HbOutline)) or (HbFill.Visible and PointInFrame(Point, HbFill)) then
+			return "Healthbar", HbOutline.Visible and HbOutline or HbFill
+		end
+		return nil
+	end
 	Connect(UserInputService.InputBegan, function(Input)
 		if Input.UserInputType == Enum.UserInputType.MouseButton1 and PreviewWindow.Visible
 			and PointInFrame(MouseLocation(), Canvas) then
 			local Mouse = MouseLocation()
-			local function Hit(Element)
-				return Element.Visible and PointInFrame(Mouse, Element)
-			end
-			for Key, TextObject in Texts do
-				if Hit(TextObject) then
-					DraggedElement = Key
-					break
-				end
-			end
-			if not DraggedElement and (Hit(HbOutline) or Hit(HbFill)) then DraggedElement = "Healthbar" end
-			if not DraggedElement then
+			local Key = ElementAt(Mouse)
+			if Key then
+				DraggedElement = Key
+				HoveredElement = nil
+				local Element = Key == "Healthbar" and HbOutline or Texts[Key]
+				DragOutline.Parent = Element
+				PaintDragOutline()
+			else
 				Orbiting = true
 				LastMouse = Mouse
 			end
@@ -3751,6 +3800,8 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	Connect(UserInputService.InputEnded, function(Input)
 		if Input.UserInputType == Enum.UserInputType.MouseButton1 then
 			DraggedElement = nil
+			DragOutline.Parent = Overlay
+			PaintDragOutline()
 			if Orbiting then
 				Orbiting = false
 				LastInteraction = os.clock()
@@ -3760,14 +3811,30 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	Connect(UserInputService.InputChanged, function(Input)
 		if Input.UserInputType == Enum.UserInputType.MouseMovement then
 			local Mouse = MouseLocation()
+			if not DraggedElement and PreviewWindow.Visible then
+				local Key, Element = ElementAt(Mouse)
+				if Key ~= HoveredElement then
+					HoveredElement = Key
+					if Element then DragOutline.Parent = Element else DragOutline.Parent = Overlay end
+					PaintDragOutline()
+				end
+			elseif not PreviewWindow.Visible then
+				HoveredElement = nil
+				DragOutline.Enabled = false
+			end
 			if DraggedElement and PreviewWindow.Visible then
 				local TextObject = Texts[DraggedElement]
 				local IsPositioned = DraggedElement == "Healthbar" and (HbOutline.Visible or HbFill.Visible) or TextObject and TextObject.Visible
+				local DragTarget = DraggedElement == "Healthbar" and HbOutline or TextObject
+				if DragTarget and DragOutline.Parent ~= DragTarget then DragOutline.Parent = DragTarget end
+				PaintDragOutline()
 				if IsPositioned and PointInFrame(Mouse, Canvas) then
 					local DeltaX, DeltaY = Mouse.X - Canvas.AbsolutePosition.X - PreviewBoxCenter.X, Mouse.Y - Canvas.AbsolutePosition.Y - PreviewBoxCenter.Y
 					local Position = math.abs(DeltaX) > math.abs(DeltaY) and (DeltaX < 0 and "Left" or "Right") or (DeltaY < 0 and "Top" or "Bottom")
 					if S[DraggedElement].Position ~= Position then
 						S[DraggedElement].Position = Position
+						local PositionDropdown = DropdownApis[DraggedElement .. " Position"]
+						if PositionDropdown then PositionDropdown.Set(Position, true) end
 						if OnPositionChanged then OnPositionChanged(DraggedElement, Position) end
 					end
 				end
