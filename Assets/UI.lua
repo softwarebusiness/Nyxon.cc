@@ -486,88 +486,15 @@ local Main = Create("CanvasGroup", {
 }, { Corner(8), Stroke("Outline") })
 local MainScale = Create("UIScale", { Scale = 0.96, Parent = Main })
 
-local Blur = { Enabled = true, Targets = {} }
-do
-	for _, D in Lighting:GetChildren() do
-		if D:IsA("DepthOfFieldEffect") and D.Name == "NyxonBlur" then
-			D:Destroy()
-		end
-	end
-
-	local Dof = Create("DepthOfFieldEffect", {
-		Name = "NyxonBlur",
-		FarIntensity = 0,
-		FocusDistance = 51.6,
-		InFocusRadius = 50,
-		NearIntensity = 1,
-		Enabled = false,
-		Parent = Lighting,
-	})
-	Blur.Effect = Dof
-
-	function Blur.Add(Frame)
-		local Part = Create("Part", {
-			Name = "NyxonBlurPart",
-			Anchored = true,
-			CanCollide = false,
-			CanQuery = false,
-			CanTouch = false,
-			CastShadow = false,
-			Material = Enum.Material.Glass,
-			Transparency = 0.98,
-			Color = Color3.new(0, 0, 0),
-			Size = Vector3.new(1, 1, 0),
-		})
-		table.insert(Blur.Targets, { Frame = Frame, Part = Part })
-	end
-
-	function Blur.Remove(Frame)
-		for I, Target in Blur.Targets do
-			if Target.Frame == Frame then
-				Target.Part:Destroy()
-				table.remove(Blur.Targets, I)
-				return
-			end
-		end
-	end
-
-	local BlurDepth = 0.5
-	local function ToCameraSpace(Cam, X, Y)
-		local Dir = Cam:ViewportPointToRay(X, Y + GuiService:GetGuiInset().Y, 0).Direction
-		local Look = Cam.CFrame.LookVector
-		local World = Cam.CFrame.Position + Dir * (BlurDepth / Dir:Dot(Look))
-		return Cam.CFrame:PointToObjectSpace(World)
-	end
-
-	Connect(RunService.RenderStepped, function()
-		local Cam = workspace.CurrentCamera
-		local AnyActive = false
-		for _, Target in Blur.Targets do
-			local Frame, Part = Target.Frame, Target.Part
-			if not Part or not Part.Parent and Part.Parent ~= nil then
-				continue
-			end
-			local Active = Cam and Blur.Enabled and ScreenGui.Enabled and Frame.Visible and Frame.AbsoluteSize.Y > 1
-			if not Active then
-				if Part.Parent then
-					pcall(function() Part.Parent = nil end)
-				end
-				continue
-			end
-			AnyActive = true
-			if Part.Parent ~= Cam then
-				local Ok2 = pcall(function() Part.Parent = Cam end)
-				if not Ok2 then continue end
-			end
-			local Pos, Size = Frame.AbsolutePosition, Frame.AbsoluteSize
-			local A = ToCameraSpace(Cam, Pos.X + 2, Pos.Y + 2)
-			local B = ToCameraSpace(Cam, Pos.X + Size.X - 2, Pos.Y + Size.Y - 2)
-			Part.Size = Vector3.new(math.abs(B.X - A.X), math.abs(B.Y - A.Y), 0)
-			Part.CFrame = Cam.CFrame * CFrame.new((A.X + B.X) / 2, (A.Y + B.Y) / 2, -BlurDepth)
-		end
-		Dof.Enabled = AnyActive
-	end)
+local Blur = { Enabled = false, Targets = {}, Effect = nil }
+for _, Effect in Lighting:GetChildren() do
+	if Effect:IsA("DepthOfFieldEffect") and Effect.Name == "NyxonBlur" then Effect:Destroy() end
 end
+for _, Object in workspace:GetDescendants() do
+	if Object:IsA("BasePart") and Object.Name == "NyxonBlurPart" then Object:Destroy() end
+end
+function Blur.Add() end
+function Blur.Remove() end
 Blur.Add(Main)
 
 local TopBar = Create("Frame", {
@@ -3106,8 +3033,8 @@ function Config.SetFolder(Path)
 	end)
 end
 
-local function SetBlurStrength(Percent)
-	Blur.Effect.NearIntensity = math.clamp(Percent / 100, 0, 1)
+local function SetBlurStrength()
+	Blur.Enabled = false
 end
 
 local function SetTransparency(Percent)
