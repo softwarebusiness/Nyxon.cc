@@ -1882,7 +1882,7 @@ local function CreateTargetHud()
 		local TargetParent = Self.Target
 		if typeof(TargetParent) == "Instance" and TargetParent:IsA("Player") then TargetParent = TargetParent.Character end
 		local HasTarget = TargetParent ~= nil and TargetParent.Parent ~= nil
-		local ShouldShow = MenuOpen or (Self.Visible and HasTarget)
+		local ShouldShow = Self.Visible and (MenuOpen or HasTarget)
 		if ShouldShow ~= Self.Shown then
 			Self.Shown = ShouldShow
 			Self.Token += 1
@@ -2112,7 +2112,7 @@ local function CreateInventoryViewer()
 		local Target = Self.Target
 		local HasPlayerTarget = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players
 		TargetName.Text = HasPlayerTarget and (Target.DisplayName .. "  @" .. Target.Name) or T("No target")
-		local ShouldShow = MenuOpen or (Self.Visible and HasPlayerTarget)
+		local ShouldShow = Self.Visible and (MenuOpen or HasPlayerTarget)
 		if Self.Shown ~= ShouldShow then
 			Self.Shown = ShouldShow
 			Self.Token += 1
@@ -2127,8 +2127,8 @@ local function CreateInventoryViewer()
 			end
 		end
 		if not ShouldShow then return end
-		if MenuOpen and not HasPlayerTarget then
-			Items.Text = T("Select a player target to view their tools")
+		if not HasPlayerTarget then
+			Items.Text = ""
 			return
 		end
 		Self.Elapsed += Dt
