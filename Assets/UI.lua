@@ -58,7 +58,36 @@ local TextSize = 14
 local FontId = "rbxassetid://12187365364"
 local MainFont = Font.new(FontId, Enum.FontWeight.SemiBold)
 local FontBold = Font.new(FontId, Enum.FontWeight.Bold)
+local EspPreviewFont = MainFont
+local EspPreviewFontBold = FontBold
 local FontSymbol = Font.new("rbxasset://fonts/families/Arimo.json")
+
+pcall(function()
+	if not isfolder("Nyxon") then makefolder("Nyxon") end
+	if not isfolder("Nyxon/assets") then makefolder("Nyxon/assets") end
+	local FontPath = "Nyxon/assets/ProggyClean.ttf"
+	local FontFacePath = "Nyxon/assets/ProggyClean.font"
+	if not isfile(FontPath) then
+		writefile(FontPath, game:HttpGet("https://github.com/i77lhm/storage/raw/main/fonts/ProggyClean.ttf"))
+	end
+	if not isfile(FontFacePath) then
+		local FontInfo = {
+			name = "ProggyClean",
+			faces = {
+				{
+					name = "Normal",
+					weight = 400,
+					style = "Normal",
+					assetId = getcustomasset(FontPath),
+				}
+			}
+		}
+		writefile(FontFacePath, HttpService:JSONEncode(FontInfo))
+	end
+	local FontAsset = getcustomasset(FontFacePath)
+	EspPreviewFont = Font.new(FontAsset, Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+	EspPreviewFontBold = Font.new(FontAsset, Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+end)
 
 local WindowSize = Vector2.new(660, 432)
 local MinWindowSize = Vector2.new(520, 320)
@@ -1966,17 +1995,197 @@ function TargetHud:Destroy()
 	if Index then table.remove(TargetHuds, Index) end
 end
 
+local InventoryViewers = {}
+local InventoryViewer = {}
+InventoryViewer.__index = InventoryViewer
+
+local function CreateInventoryViewer()
+	local ViewerPosition = UDim2.new(1, -24, 0, 120)
+	local Frame = Create("CanvasGroup", {
+		Name = "InventoryViewer",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = ViewerPosition,
+		Size = UDim2.fromOffset(230, 190),
+		GroupTransparency = 1,
+		Visible = false,
+		Active = true,
+		Parent = ScreenGui,
+		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
+	}, { Corner(8), Stroke("Outline") })
+	local Scale = Create("UIScale", { Scale = 0.96, Parent = Frame })
+	Blur.Add(Frame)
+	local Header = Label({
+		Text = "Inventory Viewer",
+		FontFace = FontBold,
+		Active = true,
+		Position = UDim2.fromOffset(12, 10),
+		Size = UDim2.new(1, -24, 0, 18),
+		Parent = Frame,
+	})
+	local TargetName = Label({
+		Text = "No target",
+		TextSize = 12,
+		Color = "SubText",
+		Position = UDim2.fromOffset(12, 31),
+		Size = UDim2.new(1, -24, 0, 16),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = Frame,
+	})
+	local Divider = Create("Frame", {
+		Position = UDim2.fromOffset(12, 54),
+		Size = UDim2.new(1, -24, 0, 1),
+		BorderSizePixel = 0,
+		Parent = Frame,
+		Theme = { BackgroundColor3 = "Outline" },
+	})
+	local Items = Label({
+		Text = "",
+		TextSize = 13,
+		Color = "Text",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextWrapped = true,
+		Position = UDim2.fromOffset(12, 64),
+		Size = UDim2.new(1, -24, 1, -76),
+		Parent = Frame,
+	})
+	local Self = setmetatable({
+		Frame = Frame,
+		Target = nil,
+		Visible = false,
+		Shown = false,
+		Token = 0,
+		Elapsed = 0,
+		PositionValue = ViewerPosition,
+		Connections = {},
+	}, InventoryViewer)
+	local function Own(Connection)
+		table.insert(Self.Connections, Connection)
+		return Connection
+	end
+	local Dragging, DragStart, StartPosition
+	Own(Frame.InputBegan:Connect(function(Input)
+		if IsClick(Input) then
+			Dragging = true
+			DragStart = Input.Position
+			StartPosition = Frame.AbsolutePosition - ScreenGui.AbsolutePosition
+		end
+	end))
+	Own(UserInputService.InputChanged:Connect(function(Input)
+		if Dragging and IsMove(Input) then
+			local Delta = Input.Position - DragStart
+			Frame.AnchorPoint = Vector2.zero
+			Frame.Position = UDim2.fromOffset(math.floor(StartPosition.X + Delta.X), math.floor(StartPosition.Y + Delta.Y))
+			Self.PositionValue = Frame.Position
+		end
+	end))
+	Own(UserInputService.InputEnded:Connect(function(Input)
+		if IsClick(Input) then Dragging = false end
+	end))
+	Flags["InventoryViewerPosition"] = {
+		Save = function()
+			return {
+				XScale = Self.PositionValue.X.Scale,
+				XOffset = Self.PositionValue.X.Offset,
+				YScale = Self.PositionValue.Y.Scale,
+				YOffset = Self.PositionValue.Y.Offset,
+				AnchorX = Frame.AnchorPoint.X,
+				AnchorY = Frame.AnchorPoint.Y,
+			}
+		end,
+		Load = function(Data)
+			if type(Data) ~= "table" or type(Data.XScale) ~= "number" or type(Data.XOffset) ~= "number" or type(Data.YScale) ~= "number" or type(Data.YOffset) ~= "number" then return end
+			Frame.AnchorPoint = Vector2.new(type(Data.AnchorX) == "number" and Data.AnchorX or 0, type(Data.AnchorY) == "number" and Data.AnchorY or 0)
+			Self.PositionValue = UDim2.new(Data.XScale, Data.XOffset, Data.YScale, Data.YOffset)
+			Frame.Position = Self.PositionValue
+		end,
+	}
+	Own(RunService.RenderStepped:Connect(function(Dt)
+		local Target = Self.Target
+		local HasPlayerTarget = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players
+		local ShouldShow = Self.Visible and HasPlayerTarget
+		if Self.Shown ~= ShouldShow then
+			Self.Shown = ShouldShow
+			Self.Token += 1
+			local Token = Self.Token
+			if Self.Shown then Frame.Visible = true end
+			Tween(Frame, { GroupTransparency = Self.Shown and 0 or 1 }, 0.2)
+			Tween(Scale, { Scale = Self.Shown and 1 or 0.96 }, 0.2)
+			if not Self.Shown then
+				task.delay(0.2, function()
+					if Token == Self.Token then Frame.Visible = false end
+				end)
+			end
+		end
+		if not ShouldShow then return end
+		Self.Elapsed += Dt
+		if Self.Elapsed < 0.35 then return end
+		Self.Elapsed = 0
+		if typeof(Target) ~= "Instance" or not Target:IsA("Player") or Target.Parent ~= Players then
+			TargetName.Text = "No player target"
+			Items.Text = "Waiting for target"
+			return
+		end
+		TargetName.Text = Target.DisplayName .. "  @" .. Target.Name
+		local Backpack = Target:FindFirstChildOfClass("Backpack") or Target:FindFirstChild("Backpack")
+		if not Backpack then
+			Items.Text = "Backpack is not replicated"
+			return
+		end
+		local Names = {}
+		for _, Child in Backpack:GetChildren() do
+			if Child:IsA("Tool") then table.insert(Names, Child.Name) end
+		end
+		table.sort(Names, function(A, B) return string.lower(A) < string.lower(B) end)
+		if #Names == 0 then
+			Items.Text = "No tools visible"
+		else
+			Items.Text = table.concat(Names, "\n")
+		end
+	end))
+	function Self:SetTarget(Target)
+		self.Target = Target
+		self.Elapsed = 0
+		return self
+	end
+	function Self:SetVisible(Visible)
+		self.Visible = Visible and true or false
+		return self
+	end
+	function Self:SetPosition(Position)
+		self.Frame.AnchorPoint = Vector2.zero
+		self.Frame.Position = Position
+		self.PositionValue = Position
+		return self
+	end
+	function Self:Destroy()
+		for _, Connection in self.Connections do Connection:Disconnect() end
+		table.clear(self.Connections)
+		Blur.Remove(self.Frame)
+		self.Frame:Destroy()
+		local Index = table.find(InventoryViewers, self)
+		if Index then table.remove(InventoryViewers, Index) end
+	end
+	table.insert(InventoryViewers, Self)
+	return Self
+end
+
 local function EncodeKey(Key)
 	if not Key then return nil end
-	return Key.EnumType.Name .. "." .. Key.Name
+	local Text = tostring(Key)
+	local EnumName, Item = Text:match("^Enum%.(%w+)%.(.+)$")
+	if EnumName and Item then return EnumName .. "." .. Item end
+	local Ok, KeyNameValue = pcall(function()
+		return Key.EnumType.Name .. "." .. Key.Name
+	end)
+	if Ok then return KeyNameValue end
+	return nil
 end
 
 local function DecodeKey(Text)
 	if type(Text) ~= "string" then return nil end
-	local EnumName, Item = Text:match("^(%w+)%.(%w+)$")
-	if not EnumName then
-		EnumName, Item = Text:match("^Enum%.(%w+)%.(%w+)$")
-	end
+	Text = Text:gsub("^Enum%.", "")
+	local EnumName, Item = Text:match("^(%w+)%.(.+)$")
 	if not EnumName then return nil end
 	local Ok, Key = pcall(function() return Enum[EnumName][Item] end)
 	return Ok and Key or nil
@@ -2246,7 +2455,8 @@ function Container:Toggle(Name, Opts)
 	self:RegisterFlag(Name, Opts, function()
 		local Data = { State = State }
 		if Bind then
-			Data.Key = EncodeKey(Bind.Key)
+			local Ok, Key = pcall(EncodeKey, Bind.Key)
+			Data.Key = Ok and Key or nil
 			Data.Mode = Bind.Mode
 		end
 		if #Colors > 0 then
@@ -2256,7 +2466,10 @@ function Container:Toggle(Name, Opts)
 		return Data
 	end, function(Data)
 		if type(Data) ~= "table" then return end
-		if Bind then Bind.Set(DecodeKey(Data.Key), Data.Mode) end
+		if Bind then
+			local Key = DecodeKey(Data.Key)
+			if Key then Bind.Set(Key, Data.Mode) end
+		end
 		for I, Hex in Data.Colors or {} do
 			if Colors[I] then Colors[I].Set(DecodeColor(Hex, Colors[I].Get())) end
 		end
@@ -2281,7 +2494,8 @@ function Container:Keybind(Name, Opts)
 	self:RegisterFlag(Name, Opts, function()
 		return EncodeKey(Bind.Key)
 	end, function(Value)
-		Bind.Set(DecodeKey(Value))
+		local Key = DecodeKey(Value)
+		if Key then Bind.Set(Key) end
 	end)
 	return Bind
 end
@@ -3101,6 +3315,7 @@ local function Unload()
 	table.clear(Connections)
 	pcall(function() cloneref(game:GetService("ContextActionService")):UnbindAction("NyxonPreviewZoom") end)
 	for _, Hud in table.clone(TargetHuds) do pcall(Hud.Destroy, Hud) end
+	for _, Viewer in table.clone(InventoryViewers) do pcall(Viewer.Destroy, Viewer) end
 	for _, Target in Blur.Targets do Target.Part:Destroy() end
 	if Blur.Effect then Blur.Effect:Destroy() end
 	ScreenGui:Destroy()
@@ -3199,7 +3414,7 @@ end
 local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	local PreviewWidth, Gap = 280, 10
 	local PreviewDistance = "24m"
-	local TextSizeEsp, TextStep = 12, 13
+	local TextSizeEsp, TextStep = 13, 10
 	local CameraDistance, CameraFov = 12.5, 40
 
 	local PreviewWindow = Create("CanvasGroup", {
@@ -3276,6 +3491,7 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	for _, Key in { "Name", "Distance", "Tool", "Health" } do
 		Texts[Key] = Create("TextLabel", {
 			BackgroundTransparency = 1,
+			FontFace = EspPreviewFont,
 			TextSize = TextSizeEsp,
 			AutomaticSize = Enum.AutomaticSize.XY,
 			Size = UDim2.new(),
@@ -3931,7 +4147,7 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 			TextObject.Visible = ElementSettings.Enabled
 			if ElementSettings.Enabled then
 				TextObject.Text = Values[Key]
-				TextObject.FontFace = S.Bold_Text and FontBold or MainFont
+				TextObject.FontFace = S.Bold_Text and EspPreviewFontBold or EspPreviewFont
 				TextObject.TextColor3 = Key == "Health" and HbColor or ElementSettings.Color
 				TextObject.TextStrokeColor3 = ElementSettings.OutlineColor or Color3.new(0, 0, 0)
 				TextObject.TextTransparency = ElementSettings.Transparency or 0
@@ -3996,6 +4212,7 @@ Library = {
 	KeybindList = KeybindList,
 	Watermark = Watermark,
 	CreateTargetHud = CreateTargetHud,
+	CreateInventoryViewer = CreateInventoryViewer,
 	BuildEspPreviewWindow = BuildEspPreviewWindow,
 	EspSettings = EspSettings,
 	EspPositions = EspPositions,
