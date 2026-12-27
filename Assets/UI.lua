@@ -200,13 +200,13 @@ local Languages = {
 		["Flight Speed"] = "Скорость полёта", ["Instant Lean"] = "Мгновенный наклон", ["Instant Crouch"] = "Мгновенный присед",
 		["Instant Prone"] = "Мгновенное положение лёжа", ["Third Person"] = "Третье лицо", ["Third Person Distance"] = "Дистанция третьего лица",
 		["Menu Key"] = "Клавиша меню", ["Keybind List"] = "Список биндов", ["Dynamic Island"] = "Динамический остров",
-		["Target HUD"] = "Таргет HUD", ["Theme"] = "Тема", ["Accent Color"] = "Цвет акцента", ["Language"] = "Язык",
+		["Target HUD"] = "Таргет HUD", ["Inventory Viewer"] = "Инвентарь цели", ["No target"] = "Нет цели", ["No player target"] = "Нет цели-игрока", ["Select a player target to view their tools"] = "Выберите игрока, чтобы посмотреть его предметы", ["Backpack is not replicated"] = "Рюкзак не виден клиенту", ["No tools visible"] = "Предметы не обнаружены", ["ESP Preview"] = "Предпросмотр ESP", ["ESP disabled"] = "ESP выключен", ["Keybinds"] = "Клавиши", ["Waiting for model..."] = "Ожидание модели...", ["Language set to English."] = "Язык: English.", ["%s mode applied."] = "Включена тема: %s.", ["Hit "] = "Попадание: ", ["Theme"] = "Тема", ["Accent Color"] = "Цвет акцента", ["Language"] = "Язык",
 		["UI Transparency"] = "Прозрачность интерфейса", ["Unload"] = "Выгрузить", ["Config Name"] = "Название конфига",
 		["Saved Configs"] = "Сохранённые конфиги", ["Save"] = "Сохранить", ["Load"] = "Загрузить", ["Delete"] = "Удалить",
 		["Refresh"] = "Обновить", ["Auto Load"] = "Автозагрузка", ["None"] = "Нет", ["No config selected"] = "Конфиг не выбран",
 		["Type a name..."] = "Введите название...", ["Dark"] = "Тёмная", ["Light"] = "Светлая", ["English"] = "English",
 		["Russian"] = "Русский", ["Ukranian"] = "Украинский", ["Left"] = "Слева", ["Right"] = "Справа", ["Top"] = "Сверху",
-		["Bottom"] = "Снизу", ["Neon"] = "Неон", ["ForceField"] = "Силовое поле", ["Glass"] = "Стекло",
+		["Bottom"] = "Снизу", ["Neon"] = "Неон", ["ForceField"] = "Силовое поле", ["Glass"] = "Стекло", ["Arabic"] = "Арабский", ["Spanish"] = "Испанский",
 		["Laser"] = "Лазер", ["Bow"] = "Лук", ["Bubble"] = "Пузырь", ["Swirl"] = "Завихрение", ["Lightning"] = "Молния",
 		["Chain"] = "Цепь", ["Glitch"] = "Глитч", ["Cheese"] = "Сыр", ["Lunar"] = "Лунный", ["Dink"] = "Динь",
 		["Gamesense"] = "Gamesense", ["Rust"] = "Rust", ["Neverlose"] = "Neverlose", ["Quake"] = "Quake",
@@ -260,17 +260,25 @@ local Languages = {
 		["Flight Speed"] = "Швидкість польоту", ["Instant Lean"] = "Миттєвий нахил", ["Instant Crouch"] = "Миттєве присідання",
 		["Instant Prone"] = "Миттєве положення лежачи", ["Third Person"] = "Третя особа", ["Third Person Distance"] = "Дистанція третьої особи",
 		["Menu Key"] = "Клавіша меню", ["Keybind List"] = "Список біндов", ["Dynamic Island"] = "Динамічний острів",
-		["Target HUD"] = "Таргет HUD", ["Theme"] = "Тема", ["Accent Color"] = "Колір акценту", ["Language"] = "Мова",
+		["Target HUD"] = "Інформація про ціль", ["Inventory Viewer"] = "Інвентар гравця", ["No target"] = "Немає цілі", ["No player target"] = "Ціль — не гравець", ["Select a player target to view their tools"] = "Оберіть гравця, щоб переглянути його предмети", ["Backpack is not replicated"] = "Рюкзак недоступний клієнту", ["No tools visible"] = "Предметів не видно", ["ESP Preview"] = "Попередній перегляд ESP", ["ESP disabled"] = "ESP вимкнено", ["Keybinds"] = "Клавіші", ["Waiting for model..."] = "Очікування моделі...", ["Language set to English."] = "Мову змінено: English.", ["%s mode applied."] = "Тему застосовано: %s.", ["Hit "] = "Влучання: ", ["Theme"] = "Тема", ["Accent Color"] = "Колір акценту", ["Language"] = "Мова",
 		["UI Transparency"] = "Прозорість інтерфейсу", ["Unload"] = "Вивантажити", ["Config Name"] = "Назва конфігу",
 		["Saved Configs"] = "Збережені конфіги", ["Save"] = "Зберегти", ["Load"] = "Завантажити", ["Delete"] = "Видалити",
 		["Refresh"] = "Оновити", ["Auto Load"] = "Автозавантаження", ["None"] = "Немає", ["No config selected"] = "Конфіг не вибрано",
 		["Type a name..."] = "Введіть назву...", ["Dark"] = "Темна", ["Light"] = "Світла", ["English"] = "English",
 		["Russian"] = "Російська", ["Ukranian"] = "Українська", ["Left"] = "Зліва", ["Right"] = "Справа", ["Top"] = "Зверху",
-		["Bottom"] = "Знизу", ["Neon"] = "Неон", ["ForceField"] = "Силове поле", ["Glass"] = "Скло",
+		["Bottom"] = "Знизу", ["Neon"] = "Неон", ["ForceField"] = "Силове поле", ["Glass"] = "Скло", ["Arabic"] = "Арабська", ["Spanish"] = "Іспанська",
 		["Laser"] = "Лазер", ["Bow"] = "Лук", ["Bubble"] = "Бульбашка", ["Swirl"] = "Завихрення", ["Lightning"] = "Блискавка",
 		["Chain"] = "Ланцюг", ["Glitch"] = "Глітч", ["Cheese"] = "Сир", ["Lunar"] = "Місячний", ["Dink"] = "Дінь",
 		["Gamesense"] = "Gamesense", ["Rust"] = "Rust", ["Neverlose"] = "Neverlose", ["Quake"] = "Quake",
 		["Among-Us"] = "Among-Us", ["Ding"] = "Дінь", ["Minecraft"] = "Minecraft", ["Blackout"] = "Блекаут", ["Osu"] = "Osu",
+	},
+	Arabic = {
+		["Combat"] = "القتال", ["Visuals"] = "العرض", ["Misc"] = "متفرقات", ["Settings"] = "الإعدادات", ["Aimbot"] = "التصويب المساعد", ["Removals"] = "الإزالة", ["Modifications"] = "التعديلات", ["Ragebot"] = "التصويب القوي", ["World"] = "العالم", ["Camera"] = "الكاميرا", ["Movement"] = "الحركة", ["Other"] = "أخرى", ["Crosshair"] = "علامة التصويب", ["Viewmodel"] = "نموذج السلاح", ["Shoot"] = "إطلاق النار", ["Hit"] = "الإصابة", ["Local"] = "محلي", ["Exploits"] = "الاستغلالات", ["Menu"] = "القائمة", ["Configs"] = "الإعدادات المحفوظة", ["Enabled"] = "مفعّل", ["Method"] = "الطريقة", ["Mouse"] = "الفأرة", ["Target Bone"] = "جزء الهدف", ["Head"] = "الرأس", ["Torso"] = "الجذع", ["Smoothness"] = "السلاسة", ["Fov Circle"] = "دائرة مجال الرؤية", ["Visibility Check"] = "فحص الرؤية", ["Team Check"] = "فحص الفريق", ["Transparency"] = "الشفافية", ["Lifetime"] = "المدة", ["Texture"] = "النسيج", ["Sound"] = "الصوت", ["Remove Recoil"] = "إزالة الارتداد", ["Remove Spread"] = "إزالة التشتت", ["Automatic"] = "تلقائي", ["Target Mode"] = "وضع الهدف", ["Magnitude"] = "المسافة", ["Closest To Centre"] = "الأقرب إلى المركز", ["Weapon Chams"] = "تمييز السلاح", ["Custom Offset"] = "إزاحة مخصصة", ["Box"] = "مربع", ["Healthbar"] = "شريط الصحة", ["Name"] = "الاسم", ["Distance"] = "المسافة", ["Tool"] = "الأداة", ["Health"] = "الصحة", ["Skeleton"] = "الهيكل العظمي", ["Image"] = "الصورة", ["Bold Text"] = "نص عريض", ["Ambient"] = "الإضاءة المحيطة", ["Skybox"] = "سماء", ["Global Shadows"] = "الظلال العامة", ["Spin"] = "الدوران", ["Spin Speed"] = "سرعة الدوران", ["To Target"] = "نحو الهدف", ["Size"] = "الحجم", ["Gap"] = "الفجوة", ["Thickness"] = "السماكة", ["Anti-Aim"] = "مضاد التصويب", ["Spinbot"] = "دوران", ["Angle"] = "الزاوية", ["Flight"] = "الطيران", ["Flight Speed"] = "سرعة الطيران", ["Third Person"] = "منظور الشخص الثالث", ["Menu Key"] = "زر القائمة", ["Keybind List"] = "قائمة الاختصارات", ["Dynamic Island"] = "الشريط العلوي", ["Target HUD"] = "معلومات الهدف", ["Inventory Viewer"] = "مخزون اللاعب", ["No target"] = "لا يوجد هدف", ["No player target"] = "لا يوجد هدف لاعب", ["Select a player target to view their tools"] = "اختر لاعباً لعرض أدواته", ["Backpack is not replicated"] = "الحقيبة غير متاحة للعميل", ["No tools visible"] = "لا توجد أدوات ظاهرة", ["Theme"] = "المظهر", ["Accent Color"] = "لون التمييز", ["Language"] = "اللغة", ["UI Transparency"] = "شفافية الواجهة", ["Unload"] = "إلغاء التحميل", ["Save"] = "حفظ", ["Load"] = "تحميل", ["Delete"] = "حذف", ["None"] = "لا شيء", ["Dark"] = "داكن", ["Light"] = "فاتح", ["English"] = "الإنجليزية", ["Russian"] = "الروسية", ["Ukranian"] = "الأوكرانية", ["Arabic"] = "العربية", ["Spanish"] = "الإسبانية", ["Left"] = "يسار", ["Right"] = "يمين", ["Top"] = "أعلى", ["Bottom"] = "أسفل", ["Neon"] = "نيون", ["Glass"] = "زجاج", ["Laser"] = "ليزر", ["Bow"] = "قوس", ["Bubble"] = "فقاعة", ["Refresh"] = "تحديث", ["No config selected"] = "لم يتم اختيار إعداد" , ["Type a name..."] = "اكتب اسماً..."
+		["%s mode applied."] = "تم تطبيق المظهر %s.", ["Among-Us"] = "Among Us", ["Another Scan Thread"] = "مسار فحص إضافي", ["Arms Chams"] = "تمييز الذراعين", ["Arms Material"] = "مادة الذراعين", ["Arms Transparency"] = "شفافية الذراعين", ["Auto Load"] = "تحميل تلقائي", ["Blackout"] = "انقطاع", ["Box Outline"] = "حدود المربع", ["Box Transparency"] = "شفافية المربع", ["Bullet Tracers"] = "مسارات الرصاص", ["Chain"] = "سلسلة", ["Chams"] = "تمييز بصري", ["Checks"] = "الفحوصات", ["Cheese"] = "جبن", ["Config Name"] = "اسم الإعداد", ["Custom Fov"] = "مجال رؤية مخصص", ["Custom Shoot Sound"] = "صوت إطلاق مخصص", ["Device"] = "الجهاز", ["Ding"] = "رنين", ["Dink"] = "نقرة", ["Distance Position"] = "موضع المسافة", ["Distance Transparency"] = "شفافية المسافة", ["ESP"] = "ESP", ["ESP Preview"] = "معاينة ESP", ["ESP disabled"] = "ESP متوقف", ["Esp"] = "ESP", ["Fast Reload"] = "إعادة تلقيم سريعة", ["Filled Transparency"] = "شفافية التعبئة", ["Force Reload"] = "إعادة تلقيم إجبارية", ["ForceField"] = "حقل قوة", ["Fov"] = "مجال الرؤية", ["Fov Fill"] = "تعبئة مجال الرؤية", ["Fov Gradient"] = "تدرج مجال الرؤية", ["Fov Transparency"] = "شفافية مجال الرؤية", ["Gamesense"] = "Gamesense", ["Glitch"] = "خلل بصري", ["Gradient Speed"] = "سرعة التدرج", ["Health Position"] = "موضع الصحة", ["Health Transparency"] = "شفافية الصحة", ["Healthbar Position"] = "موضع شريط الصحة", ["Hit "] = "إصابة: ", ["Hit Notifications"] = "إشعارات الإصابة", ["Hit Sound"] = "صوت الإصابة", ["Ignore Fov"] = "تجاهل مجال الرؤية", ["Instant ADS"] = "تصويب فوري", ["Instant Actions"] = "إجراءات فورية", ["Instant Crouch"] = "انحناء فوري", ["Instant Equip"] = "تجهيز فوري", ["Instant Lean"] = "ميل فوري", ["Instant Prone"] = "انبطاح فوري", ["Keybinds"] = "اختصارات المفاتيح", ["Language set to English."] = "تم تغيير اللغة إلى العربية.", ["Lightning"] = "برق", ["Lunar"] = "قمري", ["Minecraft"] = "Minecraft", ["Name Position"] = "موضع الاسم", ["Name Transparency"] = "شفافية الاسم", ["Neverlose"] = "Neverlose", ["Offset X"] = "إزاحة X", ["Offset Y"] = "إزاحة Y", ["Offset Z"] = "إزاحة Z", ["Origin Scan"] = "فحص نقطة البداية", ["Osu"] = "osu!", ["Outdoor Ambient"] = "الإضاءة الخارجية", ["Outline Size"] = "حجم الحدود", ["Outline Transparency"] = "شفافية الحدود", ["Ping"] = "زمن الاستجابة", ["Pitch"] = "الميل الرأسي", ["Pitch Value"] = "قيمة الميل", ["Quake"] = "Quake", ["RPM Modification"] = "تعديل معدل الإطلاق", ["RPM Multiplier"] = "مضاعف معدل الإطلاق", ["Redirection"] = "توجيه", ["Remove Bobbling"] = "إزالة اهتزاز السلاح", ["Remove Kickback"] = "إزالة ارتداد السلاح", ["Remove Muzzle Flash"] = "إزالة وميض الفوهة", ["Remove Slowdown"] = "إزالة إبطاء الحركة", ["Rust"] = "Rust", ["Saved Configs"] = "الإعدادات المحفوظة", ["Scan Distance"] = "مسافة الفحص", ["Scan Indicator"] = "مؤشر الفحص", ["Scan Intensity"] = "شدة الفحص", ["Shield Check"] = "فحص الدرع", ["Shoot Sound"] = "صوت الإطلاق", ["Show Other Tracers"] = "عرض مسارات الآخرين", ["Skeleton Thickness"] = "سماكة الهيكل", ["Skeleton Transparency"] = "شفافية الهيكل", ["Skins"] = "المظاهر", ["Snapline"] = "خط التتبع", ["Snapline Transparency"] = "شفافية خط التتبع", ["Spawn Protection Check"] = "فحص حماية الظهور", ["Spoof Angles"] = "تزييف الزوايا", ["Spoof Device"] = "تزييف الجهاز", ["Spoof Name"] = "تزييف الاسم", ["Spoof Ping"] = "تزييف زمن الاستجابة", ["Swirl"] = "دوامة", ["Third Person Distance"] = "مسافة منظور الشخص الثالث", ["Tool Position"] = "موضع الأداة", ["Tool Transparency"] = "شفافية الأداة", ["Unlock All"] = "فتح الكل", ["Waiting for model..."] = "بانتظار النموذج...", ["Weapon"] = "السلاح", ["Weapon Material"] = "مادة السلاح", ["Weapon Transparency"] = "شفافية السلاح"
+	},
+	Spanish = {
+		["Combat"] = "Combate", ["Visuals"] = "Visuales", ["Misc"] = "Varios", ["Settings"] = "Ajustes", ["Aimbot"] = "Aimbot", ["Removals"] = "Eliminaciones", ["Modifications"] = "Modificaciones", ["Ragebot"] = "Ragebot", ["World"] = "Mundo", ["Camera"] = "Cámara", ["Movement"] = "Movimiento", ["Other"] = "Otros", ["Crosshair"] = "Mira", ["Viewmodel"] = "Modelo del arma", ["Shoot"] = "Disparo", ["Hit"] = "Impacto", ["Local"] = "Local", ["Exploits"] = "Exploits", ["Menu"] = "Menú", ["Configs"] = "Configuraciones", ["Enabled"] = "Activado", ["Method"] = "Método", ["Mouse"] = "Ratón", ["Target Bone"] = "Parte objetivo", ["Head"] = "Cabeza", ["Torso"] = "Torso", ["Smoothness"] = "Suavidad", ["Fov Circle"] = "Círculo FOV", ["Visibility Check"] = "Comprobar visibilidad", ["Team Check"] = "Comprobar equipo", ["Transparency"] = "Transparencia", ["Lifetime"] = "Duración", ["Texture"] = "Textura", ["Sound"] = "Sonido", ["Remove Recoil"] = "Eliminar retroceso", ["Remove Spread"] = "Eliminar dispersión", ["Automatic"] = "Automático", ["Target Mode"] = "Modo de objetivo", ["Magnitude"] = "Distancia", ["Closest To Centre"] = "Más cercano al centro", ["Weapon Chams"] = "Chams del arma", ["Custom Offset"] = "Desplazamiento personalizado", ["Box"] = "Caja", ["Healthbar"] = "Barra de vida", ["Name"] = "Nombre", ["Distance"] = "Distancia", ["Tool"] = "Objeto", ["Health"] = "Salud", ["Skeleton"] = "Esqueleto", ["Image"] = "Imagen", ["Bold Text"] = "Texto en negrita", ["Ambient"] = "Ambiente", ["Skybox"] = "Cielo", ["Global Shadows"] = "Sombras globales", ["Spin"] = "Giro", ["Spin Speed"] = "Velocidad de giro", ["To Target"] = "Hacia el objetivo", ["Size"] = "Tamaño", ["Gap"] = "Separación", ["Thickness"] = "Grosor", ["Anti-Aim"] = "Anti-aim", ["Spinbot"] = "Spinbot", ["Angle"] = "Ángulo", ["Flight"] = "Vuelo", ["Flight Speed"] = "Velocidad de vuelo", ["Third Person"] = "Tercera persona", ["Menu Key"] = "Tecla del menú", ["Keybind List"] = "Lista de teclas", ["Dynamic Island"] = "Isla dinámica", ["Target HUD"] = "Información del objetivo", ["Inventory Viewer"] = "Inventario del jugador", ["No target"] = "Sin objetivo", ["No player target"] = "Sin objetivo jugador", ["Select a player target to view their tools"] = "Selecciona un jugador para ver sus objetos", ["Backpack is not replicated"] = "La mochila no está disponible", ["No tools visible"] = "No hay objetos visibles", ["Theme"] = "Tema", ["Accent Color"] = "Color de acento", ["Language"] = "Idioma", ["UI Transparency"] = "Transparencia de la interfaz", ["Unload"] = "Descargar", ["Save"] = "Guardar", ["Load"] = "Cargar", ["Delete"] = "Eliminar", ["None"] = "Ninguno", ["Dark"] = "Oscuro", ["Light"] = "Claro", ["English"] = "Inglés", ["Russian"] = "Ruso", ["Ukranian"] = "Ucraniano", ["Arabic"] = "Árabe", ["Spanish"] = "Español", ["Left"] = "Izquierda", ["Right"] = "Derecha", ["Top"] = "Arriba", ["Bottom"] = "Abajo", ["Neon"] = "Neón", ["Glass"] = "Cristal", ["Laser"] = "Láser", ["Bow"] = "Arco", ["Bubble"] = "Burbuja", ["Refresh"] = "Actualizar", ["No config selected"] = "No hay configuración seleccionada", ["Type a name..."] = "Escribe un nombre..."
+		["%s mode applied."] = "Tema aplicado: %s.", ["Among-Us"] = "Among Us", ["Another Scan Thread"] = "Hilo de análisis adicional", ["Arms Chams"] = "Chams de brazos", ["Arms Material"] = "Material de brazos", ["Arms Transparency"] = "Transparencia de brazos", ["Auto Load"] = "Carga automática", ["Blackout"] = "Apagón", ["Box Outline"] = "Contorno de caja", ["Box Transparency"] = "Transparencia de caja", ["Bullet Tracers"] = "Trazadoras", ["Chain"] = "Cadena", ["Chams"] = "Chams", ["Checks"] = "Comprobaciones", ["Cheese"] = "Queso", ["Config Name"] = "Nombre de la configuración", ["Custom Fov"] = "FOV personalizado", ["Custom Shoot Sound"] = "Sonido de disparo personalizado", ["Device"] = "Dispositivo", ["Ding"] = "Campanilla", ["Dink"] = "Clinc", ["Distance Position"] = "Posición de distancia", ["Distance Transparency"] = "Transparencia de distancia", ["ESP"] = "ESP", ["ESP Preview"] = "Vista previa de ESP", ["ESP disabled"] = "ESP desactivado", ["Esp"] = "ESP", ["Fast Reload"] = "Recarga rápida", ["Filled Transparency"] = "Transparencia del relleno", ["Force Reload"] = "Forzar recarga", ["ForceField"] = "Campo de fuerza", ["Fov"] = "FOV", ["Fov Fill"] = "Relleno del FOV", ["Fov Gradient"] = "Degradado del FOV", ["Fov Transparency"] = "Transparencia del FOV", ["Gamesense"] = "Gamesense", ["Glitch"] = "Glitch", ["Gradient Speed"] = "Velocidad del degradado", ["Health Position"] = "Posición de salud", ["Health Transparency"] = "Transparencia de salud", ["Healthbar Position"] = "Posición de la barra de vida", ["Hit "] = "Impacto: ", ["Hit Notifications"] = "Avisos de impacto", ["Hit Sound"] = "Sonido de impacto", ["Ignore Fov"] = "Ignorar FOV", ["Instant ADS"] = "Apuntar al instante", ["Instant Actions"] = "Acciones instantáneas", ["Instant Crouch"] = "Agacharse al instante", ["Instant Equip"] = "Equipar al instante", ["Instant Lean"] = "Inclinarse al instante", ["Instant Prone"] = "Tumbarse al instante", ["Keybinds"] = "Atajos de teclado", ["Language set to English."] = "Idioma cambiado a español.", ["Lightning"] = "Relámpago", ["Lunar"] = "Lunar", ["Minecraft"] = "Minecraft", ["Name Position"] = "Posición del nombre", ["Name Transparency"] = "Transparencia del nombre", ["Neverlose"] = "Neverlose", ["Offset X"] = "Desplazamiento X", ["Offset Y"] = "Desplazamiento Y", ["Offset Z"] = "Desplazamiento Z", ["Origin Scan"] = "Análisis del origen", ["Osu"] = "osu!", ["Outdoor Ambient"] = "Iluminación exterior", ["Outline Size"] = "Grosor del contorno", ["Outline Transparency"] = "Transparencia del contorno", ["Ping"] = "Latencia", ["Pitch"] = "Inclinación vertical", ["Pitch Value"] = "Valor de inclinación", ["Quake"] = "Quake", ["RPM Modification"] = "Modificar cadencia", ["RPM Multiplier"] = "Multiplicador de cadencia", ["Redirection"] = "Redirección", ["Remove Bobbling"] = "Eliminar balanceo del arma", ["Remove Kickback"] = "Eliminar retroceso del arma", ["Remove Muzzle Flash"] = "Eliminar fogonazo", ["Remove Slowdown"] = "Eliminar ralentización", ["Rust"] = "Rust", ["Saved Configs"] = "Configuraciones guardadas", ["Scan Distance"] = "Distancia de análisis", ["Scan Indicator"] = "Indicador de análisis", ["Scan Intensity"] = "Intensidad de análisis", ["Shield Check"] = "Comprobar escudo", ["Shoot Sound"] = "Sonido de disparo", ["Show Other Tracers"] = "Mostrar trazadoras ajenas", ["Skeleton Thickness"] = "Grosor del esqueleto", ["Skeleton Transparency"] = "Transparencia del esqueleto", ["Skins"] = "Aspectos", ["Snapline"] = "Línea de seguimiento", ["Snapline Transparency"] = "Transparencia de la línea", ["Spawn Protection Check"] = "Comprobar protección de aparición", ["Spoof Angles"] = "Suplantar ángulos", ["Spoof Device"] = "Suplantar dispositivo", ["Spoof Name"] = "Suplantar nombre", ["Spoof Ping"] = "Suplantar latencia", ["Swirl"] = "Espiral", ["Third Person Distance"] = "Distancia en tercera persona", ["Tool Position"] = "Posición del objeto", ["Tool Transparency"] = "Transparencia del objeto", ["Unlock All"] = "Desbloquear todo", ["Waiting for model..."] = "Esperando el modelo...", ["Weapon"] = "Arma", ["Weapon Material"] = "Material del arma", ["Weapon Transparency"] = "Transparencia del arma"
 	},
 }
 local Lang = { Current = "English", Bindings = {}, Callbacks = {} }
@@ -2103,7 +2111,8 @@ local function CreateInventoryViewer()
 	Own(RunService.RenderStepped:Connect(function(Dt)
 		local Target = Self.Target
 		local HasPlayerTarget = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players
-		local ShouldShow = Self.Visible and HasPlayerTarget
+		TargetName.Text = HasPlayerTarget and (Target.DisplayName .. "  @" .. Target.Name) or T("No target")
+		local ShouldShow = MenuOpen or (Self.Visible and HasPlayerTarget)
 		if Self.Shown ~= ShouldShow then
 			Self.Shown = ShouldShow
 			Self.Token += 1
@@ -2118,18 +2127,21 @@ local function CreateInventoryViewer()
 			end
 		end
 		if not ShouldShow then return end
+		if MenuOpen and not HasPlayerTarget then
+			Items.Text = T("Select a player target to view their tools")
+			return
+		end
 		Self.Elapsed += Dt
 		if Self.Elapsed < 0.35 then return end
 		Self.Elapsed = 0
 		if typeof(Target) ~= "Instance" or not Target:IsA("Player") or Target.Parent ~= Players then
-			TargetName.Text = "No player target"
 			Items.Text = "Waiting for target"
 			return
 		end
 		TargetName.Text = Target.DisplayName .. "  @" .. Target.Name
 		local Backpack = Target:FindFirstChildOfClass("Backpack") or Target:FindFirstChild("Backpack")
 		if not Backpack then
-			Items.Text = "Backpack is not replicated"
+			Items.Text = T("Backpack is not replicated")
 			return
 		end
 		local Names = {}
@@ -2138,7 +2150,7 @@ local function CreateInventoryViewer()
 		end
 		table.sort(Names, function(A, B) return string.lower(A) < string.lower(B) end)
 		if #Names == 0 then
-			Items.Text = "No tools visible"
+			Items.Text = T("No tools visible")
 		else
 			Items.Text = table.concat(Names, "\n")
 		end
@@ -2728,7 +2740,7 @@ function Container:Dropdown(Name, Opts)
 			})
 			local W = { Button = B }
 			W.Label = Label({
-				Text = tostring(Opt),
+				Text = T(tostring(Opt)),
 				TextColor3 = Theme.SubText,
 				Position = UDim2.fromOffset(7, 0),
 				Size = UDim2.new(1, -30, 1, 0),
@@ -2803,7 +2815,7 @@ function Container:Dropdown(Name, Opts)
 		end
 	end)
 
-	OnLanguage(function() Current.Text = Display() end)
+	OnLanguage(function() BuildOptions(); Current.Text = Display() end)
 	Current.Text = Display()
 	Paint()
 	if Name then DropdownApis[Name] = Api end
@@ -3151,7 +3163,7 @@ local function SetLanguage(Name)
 		Binding[1][Binding[2]] = T(Binding[3])
 	end
 	for _, Fn in Lang.Callbacks do Fn() end
-	Notify({ Content = T("Language set to English."), Duration = 2.5 })
+	Notify({ Content = T("Language set to English."):gsub("English", T(Name)), Duration = 2.5 })
 end
 
 local PendingAccent
