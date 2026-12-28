@@ -2110,8 +2110,9 @@ local function CreateInventoryViewer()
 	}
 	Own(RunService.RenderStepped:Connect(function(Dt)
 		local Target = Self.Target
-		local HasPlayerTarget = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players
-		TargetName.Text = HasPlayerTarget and (Target.DisplayName .. "  @" .. Target.Name) or T("No target")
+		local TargetPlayer = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players and Target or typeof(Target) == "Instance" and Target:IsA("Model") and Players:GetPlayerFromCharacter(Target) or nil
+		local HasPlayerTarget = TargetPlayer ~= nil
+		TargetName.Text = HasPlayerTarget and (TargetPlayer.DisplayName .. "  @" .. TargetPlayer.Name) or T("No target")
 		local ShouldShow = Self.Visible and (MenuOpen or HasPlayerTarget)
 		if Self.Shown ~= ShouldShow then
 			Self.Shown = ShouldShow
@@ -2134,10 +2135,7 @@ local function CreateInventoryViewer()
 		Self.Elapsed += Dt
 		if Self.Elapsed < 0.35 then return end
 		Self.Elapsed = 0
-		if typeof(Target) ~= "Instance" or not Target:IsA("Player") or Target.Parent ~= Players then
-			Items.Text = "Waiting for target"
-			return
-		end
+		Target = TargetPlayer
 		TargetName.Text = Target.DisplayName .. "  @" .. Target.Name
 		local Backpack = Target:FindFirstChildOfClass("Backpack") or Target:FindFirstChild("Backpack")
 		if not Backpack then
