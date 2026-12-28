@@ -2110,7 +2110,8 @@ local function CreateInventoryViewer()
 	}
 	Own(RunService.RenderStepped:Connect(function(Dt)
 		local Target = Self.Target
-		local TargetPlayer = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players and Target or typeof(Target) == "Instance" and Target:IsA("Model") and Players:GetPlayerFromCharacter(Target) or nil
+		local TargetModel = typeof(Target) == "Instance" and Target:IsA("Model") and Target or typeof(Target) == "Instance" and Target:IsA("BasePart") and Target:FindFirstAncestorOfClass("Model") or nil
+		local TargetPlayer = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players and Target or TargetModel and Players:GetPlayerFromCharacter(TargetModel) or nil
 		local HasPlayerTarget = TargetPlayer ~= nil
 		TargetName.Text = HasPlayerTarget and (TargetPlayer.DisplayName .. "  @" .. TargetPlayer.Name) or T("No target")
 		local ShouldShow = Self.Visible and (MenuOpen or HasPlayerTarget)
