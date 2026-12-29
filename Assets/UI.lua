@@ -51,6 +51,63 @@ local Themes = {
 		Knob = Color3.fromRGB(255, 255, 255),
 		TitleStart = Color3.fromRGB(40, 40, 46),
 	},
+	Ocean = {
+		Accent = Color3.fromRGB(49, 190, 214),
+		Background = Color3.fromRGB(8, 20, 29),
+		BackgroundTransparency = 0.08,
+		Outline = Color3.fromRGB(27, 76, 88),
+		Panel = Color3.fromRGB(13, 34, 45),
+		PanelTransparency = 0.22,
+		Element = Color3.fromRGB(15, 42, 54),
+		Border = Color3.fromRGB(31, 83, 96),
+		Line = Color3.fromRGB(22, 62, 74),
+		Text = Color3.fromRGB(224, 249, 250),
+		SubText = Color3.fromRGB(127, 181, 187),
+		ValueText = Color3.fromRGB(155, 210, 215),
+		Hover = Color3.fromRGB(117, 235, 232),
+		KeyHover = Color3.fromRGB(36, 105, 116),
+		Check = Color3.fromRGB(8, 22, 30),
+		Knob = Color3.fromRGB(255, 255, 255),
+		TitleStart = Color3.fromRGB(224, 249, 250),
+	},
+	Rose = {
+		Accent = Color3.fromRGB(235, 105, 151),
+		Background = Color3.fromRGB(27, 15, 25),
+		BackgroundTransparency = 0.08,
+		Outline = Color3.fromRGB(86, 43, 69),
+		Panel = Color3.fromRGB(39, 22, 36),
+		PanelTransparency = 0.22,
+		Element = Color3.fromRGB(48, 27, 44),
+		Border = Color3.fromRGB(91, 48, 74),
+		Line = Color3.fromRGB(67, 36, 57),
+		Text = Color3.fromRGB(255, 235, 244),
+		SubText = Color3.fromRGB(194, 145, 169),
+		ValueText = Color3.fromRGB(224, 171, 194),
+		Hover = Color3.fromRGB(255, 176, 205),
+		KeyHover = Color3.fromRGB(117, 56, 88),
+		Check = Color3.fromRGB(30, 17, 28),
+		Knob = Color3.fromRGB(255, 255, 255),
+		TitleStart = Color3.fromRGB(255, 235, 244),
+	},
+	Emerald = {
+		Accent = Color3.fromRGB(74, 203, 139),
+		Background = Color3.fromRGB(12, 23, 20),
+		BackgroundTransparency = 0.08,
+		Outline = Color3.fromRGB(40, 83, 65),
+		Panel = Color3.fromRGB(19, 35, 29),
+		PanelTransparency = 0.22,
+		Element = Color3.fromRGB(23, 43, 34),
+		Border = Color3.fromRGB(45, 91, 69),
+		Line = Color3.fromRGB(32, 68, 50),
+		Text = Color3.fromRGB(232, 250, 239),
+		SubText = Color3.fromRGB(145, 187, 160),
+		ValueText = Color3.fromRGB(173, 216, 187),
+		Hover = Color3.fromRGB(169, 242, 190),
+		KeyHover = Color3.fromRGB(49, 111, 75),
+		Check = Color3.fromRGB(13, 25, 20),
+		Knob = Color3.fromRGB(255, 255, 255),
+		TitleStart = Color3.fromRGB(232, 250, 239),
+	},
 }
 local Theme = table.clone(Themes.Dark)
 
@@ -1728,6 +1785,132 @@ do
 end
 
 local MenuOpen = false
+local function CreateMinimap(GuiName)
+	if game.GameId ~= 10769947152 then return nil end
+	local Frame = Create("Frame", {
+		Name = "Minimap", Visible = false, Active = true, Parent = ScreenGui,
+		Size = UDim2.fromOffset(208, 232), Position = UDim2.new(1, -228, 0, 90),
+		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
+	}, { Corner(8), Stroke("Outline"), Create("UIDragDetector", {}) })
+	Label({ Text = "Minimap", FontFace = FontBold, Position = UDim2.fromOffset(10, 0),
+		Size = UDim2.new(1, -20, 0, 30), Parent = Frame })
+	local Map = Create("Frame", {
+		Position = UDim2.fromOffset(8, 32), Size = UDim2.fromOffset(192, 192),
+		BorderSizePixel = 0, ClipsDescendants = true, Parent = Frame,
+		BackgroundColor3 = Color3.fromRGB(58, 88, 102),
+	})
+	local Hint = Label({ Text = "Open the game map", TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Center, Size = Map.Size, Position = Map.Position, Parent = Frame, ZIndex = 2 })
+	local Terrain = Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = Map })
+	local Marker = Create("Frame", {
+		Name = "LocalPlayer", Visible = false, BackgroundTransparency = 1, ZIndex = 14,
+		AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(28, 28), Parent = Map,
+	}, { Create("UIScale", { Scale = 0.62 }) })
+	local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local Span = 10240
+	local function UpdateMarker()
+		local Character = Players.LocalPlayer.Character
+		local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+		Marker.Visible = Root ~= nil and not Hint.Visible
+		if not Marker.Visible then return end
+		local Position = Root.Position
+		local Look = (workspace.CurrentCamera or Root).CFrame.LookVector
+		Marker.Position = UDim2.fromScale(0.5 + Position.X / Span, 0.5 + Position.Z / Span)
+		Marker.Rotation = math.deg(math.atan2(Look.X, -Look.Z))
+	end
+	local Connections, Images = {}, {}
+	local Pending = false
+	local function Clear(List)
+		for _, Connection in List do Connection:Disconnect() end
+		table.clear(List)
+	end
+	local function Refresh()
+		Pending = false
+		if not Frame.Parent or not Frame.Visible then return end
+		Clear(Images)
+		Terrain:ClearAllChildren()
+		for _, Child in Marker:GetChildren() do
+			if Child:IsA("GuiObject") then Child:Destroy() end
+		end
+		local Gui = PlayerGui:FindFirstChild(GuiName or "MapGui")
+		local View = Gui and Gui:FindFirstChild("View", true)
+		local Canvas = View and View:FindFirstChild("Canvas")
+		local Found = false
+		local Tiled = false
+		if Canvas and Canvas:IsA("Frame") then
+			Map.BackgroundColor3 = Canvas.BackgroundColor3
+			for _, Layer in Canvas:GetChildren() do
+				if Layer:IsA("Frame") and Layer.ZIndex == 3 then
+					for _, Icon in Layer:GetChildren() do
+						local Arrow = Icon:FindFirstChild("Arrow")
+						local Strips = Icon:FindFirstChild("Strips")
+						if Arrow and Arrow:IsA("ImageLabel") and Strips and Strips:IsA("Frame") then
+							local Copy = (Arrow.Visible and Arrow or Strips):Clone()
+							Copy.Parent = Marker
+							break
+						end
+					end
+				end
+				if not Layer:IsA("Frame") or Layer.ZIndex ~= 1 then continue end
+				for _, Source in Layer:GetChildren() do
+					if Source:IsA("ImageLabel") and (Source.Name == "Island" or Source.Name:match("^Tile%d+_%d+$")) then
+						Tiled = Tiled or Source.Name ~= "Island"
+						local Image = Create("ImageLabel", {
+							BackgroundTransparency = 1, Size = Source.Size, Position = Source.Position,
+							ImageContent = Source.ImageContent, Parent = Terrain,
+						})
+						table.insert(Images, Source:GetPropertyChangedSignal("ImageContent"):Connect(function()
+							Image.ImageContent = Source.ImageContent
+						end))
+						Found = true
+					elseif Source:IsA("Frame") and Source:FindFirstChildOfClass("UIGradient") then
+						local Strip = Create("Frame", { BorderSizePixel = 0, Size = Source.Size, Position = Source.Position,
+							BackgroundColor3 = Source.BackgroundColor3, BackgroundTransparency = Source.BackgroundTransparency, Parent = Terrain })
+						Source:FindFirstChildOfClass("UIGradient"):Clone().Parent = Strip
+						Found = true
+					end
+				end
+			end
+		end
+		if not Marker:FindFirstChildWhichIsA("GuiObject") then
+			Create("Frame", { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(8, 8),
+				BackgroundColor3 = Color3.fromRGB(246, 244, 236), BorderSizePixel = 0, ZIndex = 15, Parent = Marker },
+				{ Corner("full"), Create("UIStroke", { Color = Color3.fromRGB(16, 16, 16), Thickness = 2 }) })
+		end
+		local Extent = workspace:GetAttribute("MapPictureExtent")
+		Span = Tiled and 2 * (typeof(Extent) == "number" and Extent > 0 and Extent or 5504) or 10240
+		Hint.Visible = not Found
+		UpdateMarker()
+	end
+	local function Changed(Item)
+		if Pending or not (Item.Name == (GuiName or "MapGui") or Item.Name == "Island" or Item.Name:match("^Tile%d+_%d+$") or Item:IsA("UIGradient") and Item:FindFirstAncestor(GuiName or "MapGui")) then return end
+		Pending = true
+		task.defer(Refresh)
+	end
+	local Self = { Frame = Frame }
+	function Self:SetVisible(Value)
+		if Frame.Visible == Value then return end
+		Frame.Visible = Value
+		Clear(Connections)
+		Clear(Images)
+		if Value then
+			Connections[1] = PlayerGui.DescendantAdded:Connect(Changed)
+			Connections[2] = PlayerGui.DescendantRemoving:Connect(Changed)
+			Connections[3] = RunService.RenderStepped:Connect(UpdateMarker)
+			Connections[4] = workspace:GetAttributeChangedSignal("MapArrowImage"):Connect(function() task.defer(Refresh) end)
+			Connections[5] = workspace:GetAttributeChangedSignal("MapPictureExtent"):Connect(Refresh)
+			Refresh()
+		else
+			Terrain:ClearAllChildren()
+		end
+	end
+	Frame.Destroying:Connect(function()
+		Clear(Connections)
+		Clear(Images)
+	end)
+	return Self
+end
+
 local TargetHuds = {}
 local TargetHud = {}
 TargetHud.__index = TargetHud
@@ -2001,184 +2184,6 @@ function TargetHud:Destroy()
 	self.Frame:Destroy()
 	local Index = table.find(TargetHuds, self)
 	if Index then table.remove(TargetHuds, Index) end
-end
-
-local InventoryViewers = {}
-local InventoryViewer = {}
-InventoryViewer.__index = InventoryViewer
-
-local function CreateInventoryViewer()
-	local ViewerPosition = UDim2.new(1, -24, 0, 120)
-	local Frame = Create("CanvasGroup", {
-		Name = "InventoryViewer",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = ViewerPosition,
-		Size = UDim2.fromOffset(230, 190),
-		GroupTransparency = 1,
-		Visible = false,
-		Active = true,
-		Parent = ScreenGui,
-		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
-	}, { Corner(8), Stroke("Outline") })
-	local Scale = Create("UIScale", { Scale = 0.96, Parent = Frame })
-	Blur.Add(Frame)
-	local Header = Label({
-		Text = "Inventory Viewer",
-		FontFace = FontBold,
-		Active = true,
-		Position = UDim2.fromOffset(12, 10),
-		Size = UDim2.new(1, -24, 0, 18),
-		Parent = Frame,
-	})
-	local TargetName = Label({
-		Text = "No target",
-		TextSize = 12,
-		Color = "SubText",
-		Position = UDim2.fromOffset(12, 31),
-		Size = UDim2.new(1, -24, 0, 16),
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = Frame,
-	})
-	local Divider = Create("Frame", {
-		Position = UDim2.fromOffset(12, 54),
-		Size = UDim2.new(1, -24, 0, 1),
-		BorderSizePixel = 0,
-		Parent = Frame,
-		Theme = { BackgroundColor3 = "Outline" },
-	})
-	local Items = Label({
-		Text = "",
-		TextSize = 13,
-		Color = "Text",
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextWrapped = true,
-		Position = UDim2.fromOffset(12, 64),
-		Size = UDim2.new(1, -24, 1, -76),
-		Parent = Frame,
-	})
-	local Self = setmetatable({
-		Frame = Frame,
-		Target = nil,
-		Visible = false,
-		Shown = false,
-		Token = 0,
-		Elapsed = 0,
-		PositionValue = ViewerPosition,
-		Connections = {},
-	}, InventoryViewer)
-	local function Own(Connection)
-		table.insert(Self.Connections, Connection)
-		return Connection
-	end
-	local Dragging, DragStart, StartPosition
-	Own(Frame.InputBegan:Connect(function(Input)
-		if IsClick(Input) then
-			Dragging = true
-			DragStart = Input.Position
-			StartPosition = Frame.AbsolutePosition - ScreenGui.AbsolutePosition
-		end
-	end))
-	Own(UserInputService.InputChanged:Connect(function(Input)
-		if Dragging and IsMove(Input) then
-			local Delta = Input.Position - DragStart
-			Frame.AnchorPoint = Vector2.zero
-			Frame.Position = UDim2.fromOffset(math.floor(StartPosition.X + Delta.X), math.floor(StartPosition.Y + Delta.Y))
-			Self.PositionValue = Frame.Position
-		end
-	end))
-	Own(UserInputService.InputEnded:Connect(function(Input)
-		if IsClick(Input) then Dragging = false end
-	end))
-	Flags["InventoryViewerPosition"] = {
-		Save = function()
-			return {
-				XScale = Self.PositionValue.X.Scale,
-				XOffset = Self.PositionValue.X.Offset,
-				YScale = Self.PositionValue.Y.Scale,
-				YOffset = Self.PositionValue.Y.Offset,
-				AnchorX = Frame.AnchorPoint.X,
-				AnchorY = Frame.AnchorPoint.Y,
-			}
-		end,
-		Load = function(Data)
-			if type(Data) ~= "table" or type(Data.XScale) ~= "number" or type(Data.XOffset) ~= "number" or type(Data.YScale) ~= "number" or type(Data.YOffset) ~= "number" then return end
-			Frame.AnchorPoint = Vector2.new(type(Data.AnchorX) == "number" and Data.AnchorX or 0, type(Data.AnchorY) == "number" and Data.AnchorY or 0)
-			Self.PositionValue = UDim2.new(Data.XScale, Data.XOffset, Data.YScale, Data.YOffset)
-			Frame.Position = Self.PositionValue
-		end,
-	}
-	Own(RunService.RenderStepped:Connect(function(Dt)
-		local Target = Self.Target
-		local TargetModel = typeof(Target) == "Instance" and Target:IsA("Model") and Target or typeof(Target) == "Instance" and Target:IsA("BasePart") and Target:FindFirstAncestorOfClass("Model") or nil
-		local TargetPlayer = typeof(Target) == "Instance" and Target:IsA("Player") and Target.Parent == Players and Target or TargetModel and Players:GetPlayerFromCharacter(TargetModel) or nil
-		local HasPlayerTarget = TargetPlayer ~= nil
-		TargetName.Text = HasPlayerTarget and (TargetPlayer.DisplayName .. "  @" .. TargetPlayer.Name) or T("No target")
-		local ShouldShow = Self.Visible and (MenuOpen or HasPlayerTarget)
-		if Self.Shown ~= ShouldShow then
-			Self.Shown = ShouldShow
-			Self.Token += 1
-			local Token = Self.Token
-			if Self.Shown then Frame.Visible = true end
-			Tween(Frame, { GroupTransparency = Self.Shown and 0 or 1 }, 0.2)
-			Tween(Scale, { Scale = Self.Shown and 1 or 0.96 }, 0.2)
-			if not Self.Shown then
-				task.delay(0.2, function()
-					if Token == Self.Token then Frame.Visible = false end
-				end)
-			end
-		end
-		if not ShouldShow then return end
-		if not HasPlayerTarget then
-			Items.Text = ""
-			return
-		end
-		Self.Elapsed += Dt
-		if Self.Elapsed < 0.35 then return end
-		Self.Elapsed = 0
-		Target = TargetPlayer
-		TargetName.Text = Target.DisplayName .. "  @" .. Target.Name
-		local Backpack = Target:FindFirstChildOfClass("Backpack") or Target:FindFirstChild("Backpack")
-		if not Backpack then
-			Items.Text = T("Backpack is not replicated")
-			return
-		end
-		local Names = {}
-		for _, Child in Backpack:GetChildren() do
-			if Child:IsA("Tool") then table.insert(Names, Child.Name) end
-		end
-		table.sort(Names, function(A, B) return string.lower(A) < string.lower(B) end)
-		if #Names == 0 then
-			Items.Text = T("No tools visible")
-		else
-			Items.Text = table.concat(Names, "\n")
-		end
-	end))
-	function Self:SetTarget(Target)
-		self.Target = Target
-		self.Elapsed = 0
-		return self
-	end
-	function Self:SetVisible(Visible)
-		self.Visible = Visible and true or false
-		return self
-	end
-	function Self:SetPosition(Position)
-		self.Frame.AnchorPoint = Vector2.zero
-		self.Frame.Position = Position
-		self.PositionValue = Position
-		return self
-	end
-	function Self:Destroy()
-		for _, Connection in self.Connections do Connection:Disconnect() end
-		table.clear(self.Connections)
-		Blur.Remove(self.Frame)
-		self.Frame:Destroy()
-		local Index = table.find(InventoryViewers, self)
-		if Index then table.remove(InventoryViewers, Index) end
-	end
-	table.insert(InventoryViewers, Self)
-	return Self
 end
 
 local function EncodeKey(Key)
@@ -3326,7 +3331,6 @@ local function Unload()
 	table.clear(Connections)
 	pcall(function() cloneref(game:GetService("ContextActionService")):UnbindAction("NyxonPreviewZoom") end)
 	for _, Hud in table.clone(TargetHuds) do pcall(Hud.Destroy, Hud) end
-	for _, Viewer in table.clone(InventoryViewers) do pcall(Viewer.Destroy, Viewer) end
 	for _, Target in Blur.Targets do Target.Part:Destroy() end
 	if Blur.Effect then Blur.Effect:Destroy() end
 	ScreenGui:Destroy()
@@ -4223,7 +4227,7 @@ Library = {
 	KeybindList = KeybindList,
 	Watermark = Watermark,
 	CreateTargetHud = CreateTargetHud,
-	CreateInventoryViewer = CreateInventoryViewer,
+	CreateMinimap = CreateMinimap,
 	BuildEspPreviewWindow = BuildEspPreviewWindow,
 	EspSettings = EspSettings,
 	EspPositions = EspPositions,
