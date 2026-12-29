@@ -115,36 +115,7 @@ local TextSize = 14
 local FontId = "rbxassetid://12187365364"
 local MainFont = Font.new(FontId, Enum.FontWeight.SemiBold)
 local FontBold = Font.new(FontId, Enum.FontWeight.Bold)
-local EspPreviewFont = MainFont
-local EspPreviewFontBold = FontBold
 local FontSymbol = Font.new("rbxasset://fonts/families/Arimo.json")
-
-pcall(function()
-	if not isfolder("Nyxon") then makefolder("Nyxon") end
-	if not isfolder("Nyxon/assets") then makefolder("Nyxon/assets") end
-	local FontPath = "Nyxon/assets/ProggyClean.ttf"
-	local FontFacePath = "Nyxon/assets/ProggyClean.font"
-	if not isfile(FontPath) then
-		writefile(FontPath, game:HttpGet("https://github.com/i77lhm/storage/raw/main/fonts/ProggyClean.ttf"))
-	end
-	if not isfile(FontFacePath) then
-		local FontInfo = {
-			name = "ProggyClean",
-			faces = {
-				{
-					name = "Normal",
-					weight = 400,
-					style = "Normal",
-					assetId = getcustomasset(FontPath),
-				}
-			}
-		}
-		writefile(FontFacePath, HttpService:JSONEncode(FontInfo))
-	end
-	local FontAsset = getcustomasset(FontFacePath)
-	EspPreviewFont = Font.new(FontAsset, Enum.FontWeight.Regular, Enum.FontStyle.Normal)
-	EspPreviewFontBold = Font.new(FontAsset, Enum.FontWeight.Bold, Enum.FontStyle.Normal)
-end)
 
 local WindowSize = Vector2.new(660, 432)
 local MinWindowSize = Vector2.new(520, 320)
@@ -3426,27 +3397,53 @@ local function HasRealParts(Model)
 	return false
 end
 
+local function LoadPreviewFont()
+	local Path = "Nyxon/assets/ProggyClean.ttf"
+	local Face = "Nyxon/assets/ProggyClean.font"
+	if not isfile(Path) then
+		local Data = game:HttpGet("https://raw.githubusercontent.com/bluescan/proggyfonts/master/ProggyOriginal/ProggyClean.ttf")
+		assert(Data:sub(1, 4) == "\0\1\0\0", "Invalid ProggyClean font")
+		writefile(Path, Data)
+	end
+	local Info = HttpService:JSONEncode({
+		name = "ProggyClean",
+		faces = { { name = "Regular", weight = 400, style = "Normal", assetId = getcustomasset(Path) } },
+	})
+	if not isfile(Face) or readfile(Face) ~= Info then writefile(Face, Info) end
+	return Font.new(getcustomasset(Face), Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+end
+
 local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	local PreviewWidth, Gap = 280, 10
 	local PreviewDistance = "24m"
-	local TextSizeEsp, TextStep = 13, 10
+	local TextSizeEsp, TextStep = 13, 16
+	local Loaded, PreviewFont = pcall(LoadPreviewFont)
+	if not Loaded then
+		warn("[UI] ProggyClean: " .. tostring(PreviewFont))
+		PreviewFont = Font.fromEnum(Enum.Font.Code)
+	end
 	local CameraDistance, CameraFov = 12.5, 40
 
-	local PreviewWindow = Create("CanvasGroup", {
+	local PreviewWindow = Create("Frame", {
 		Name = "EspPreview",
 		Size = UDim2.fromOffset(PreviewWidth, WindowSize.Y),
-		GroupTransparency = 1,
+		BackgroundTransparency = 1,
 		Visible = false,
 		Active = true,
 		Parent = ScreenGui,
+	})
+	local Panel = Create("CanvasGroup", {
+		Size = UDim2.fromScale(1, 1),
+		GroupTransparency = 1,
+		Parent = PreviewWindow,
 		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
 	}, { Corner(8), Stroke("Outline") })
-	Blur.Add(PreviewWindow)
+	Blur.Add(Panel)
 
 	local Header = Create("Frame", {
 		Size = UDim2.new(1, 0, 0, TopbarHeight),
 		BackgroundTransparency = 1,
-		Parent = PreviewWindow,
+		Parent = Panel,
 	})
 	Icon("eye", 15, {
 		Position = UDim2.new(0, 14, 0.5, -7),
@@ -3467,7 +3464,7 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 		Size = UDim2.new(1, -ColumnPadding * 2, 1, -TopbarHeight - ColumnPaddingTop - ColumnPadding),
 		ClipsDescendants = true,
 		Active = true,
-		Parent = PreviewWindow,
+		Parent = Panel,
 		Theme = { BackgroundColor3 = "Element" },
 	}, { Corner(6), Stroke() })
 
@@ -3502,18 +3499,29 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	for I = 1, #EspSkeleton.R15 do
 		Bones[I] = Create("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = 6, Parent = Overlay })
 	end
-	local Texts = {}
+	local TextLayer = Create("Frame", {
+		BackgroundTransparency = 1, ClipsDescendants = true, Visible = false,
+		Position = Canvas.Position, Size = Canvas.Size, ZIndex = 2, Parent = PreviewWindow,
+	})
+	local Texts, BoldTexts = {}, {}
 	for _, Key in { "Name", "Distance", "Tool", "Health" } do
 		Texts[Key] = Create("TextLabel", {
 			BackgroundTransparency = 1,
-			FontFace = EspPreviewFont,
+			FontFace = PreviewFont,
 			TextSize = TextSizeEsp,
-			AutomaticSize = Enum.AutomaticSize.XY,
-			Size = UDim2.new(),
-			TextStrokeTransparency = 0,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, TextSizeEsp),
+			Visible = false,
 			ZIndex = 7,
-			Parent = Overlay,
+			Parent = TextLayer,
 		})
+		local Bold = Texts[Key]:Clone()
+		Bold.TextStrokeTransparency = 1
+		Bold.ZIndex = 8
+		Bold.Parent = TextLayer
+		BoldTexts[Key] = Bold
 	end
 	local Status = Label({
 		Text = "ESP disabled",
@@ -3896,7 +3904,7 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 		ShowToken += 1
 		local Token = ShowToken
 		if V then PreviewWindow.Visible = true end
-		Tween(PreviewWindow, { GroupTransparency = V and 0 or 1 }, 0.25)
+		Tween(Panel, { GroupTransparency = V and 0 or 1 }, 0.25)
 		if not V then
 			task.delay(0.25, function()
 				if Token == ShowToken then PreviewWindow.Visible = false end
@@ -4034,9 +4042,11 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 
 		if not Clone or not Clone.Parent then
 			Overlay.Visible = false
+			TextLayer.Visible = false
 			return
 		end
 		Overlay.Visible = true
+		TextLayer.Visible = true
 
 		if not Orbiting and os.clock() - LastInteraction > 3 then
 			Angle = (Angle + Dt * 0.6) % (math.pi * 2)
@@ -4156,25 +4166,31 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 			Health = tostring(math.floor(Health + 0.5)),
 		}
 		local LeftCursor, RightCursor = By, By
+		local TextOpacity = (1 - Panel.GroupTransparency) * (1 - Overlay.GroupTransparency)
 		for _, Key in { "Name", "Distance", "Tool", "Health" } do
 			local ElementSettings = S[Key]
 			local TextObject = Texts[Key]
+			local Bold = BoldTexts[Key]
 			TextObject.Visible = ElementSettings.Enabled
+			Bold.Visible = ElementSettings.Enabled and S.Bold_Text == true
 			if ElementSettings.Enabled then
 				TextObject.Text = Values[Key]
-				TextObject.FontFace = S.Bold_Text and EspPreviewFontBold or EspPreviewFont
 				TextObject.TextColor3 = Key == "Health" and HbColor or ElementSettings.Color
 				TextObject.TextStrokeColor3 = ElementSettings.OutlineColor or Color3.new(0, 0, 0)
-				TextObject.TextTransparency = ElementSettings.Transparency or 0
+				local Opacity = (1 - (ElementSettings.Transparency or 0)) * TextOpacity
+				TextObject.TextTransparency = 1 - Opacity
+				TextObject.TextStrokeTransparency = 1 - Opacity * 0.5
 				local Position = ElementSettings.Position
-				if Position == "Top" then
-					TextObject.AnchorPoint = Vector2.new(0.5, 1)
-					TextObject.Position = UDim2.fromOffset(Bx + Bw / 2, TopCursor)
-					TopCursor -= TextStep
-				elseif Position == "Bottom" then
-					TextObject.AnchorPoint = Vector2.new(0.5, 0)
-					TextObject.Position = UDim2.fromOffset(Bx + Bw / 2, BottomCursor)
-					BottomCursor += TextStep
+				if Position == "Top" or Position == "Bottom" then
+					local X = Bx + math.round((Bw - TextObject.AbsoluteSize.X) / 2)
+					TextObject.AnchorPoint = Vector2.zero
+					if Position == "Top" then
+						TopCursor -= TextStep
+						TextObject.Position = UDim2.fromOffset(X, TopCursor)
+					else
+						TextObject.Position = UDim2.fromOffset(X, BottomCursor)
+						BottomCursor += TextStep
+					end
 				elseif Position == "Left" then
 					TextObject.AnchorPoint = Vector2.new(1, 0)
 					TextObject.Position = UDim2.fromOffset(LeftEdge, LeftCursor)
@@ -4183,6 +4199,13 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 					TextObject.AnchorPoint = Vector2.new(0, 0)
 					TextObject.Position = UDim2.fromOffset(RightEdge, RightCursor)
 					RightCursor += TextStep
+				end
+				if Bold.Visible then
+					Bold.Text = TextObject.Text
+					Bold.TextColor3 = TextObject.TextColor3
+					Bold.TextTransparency = TextObject.TextTransparency
+					Bold.AnchorPoint = TextObject.AnchorPoint
+					Bold.Position = TextObject.Position + UDim2.fromOffset(1, 0)
 				end
 			end
 		end
