@@ -961,10 +961,14 @@ do
 		Render(Ok2)
 	end)
 
-	function ColorPopup.Open(Anchor, Color, Callback)
-		ColorPopup.Callback = nil
+	function ColorPopup.SetColor(Color)
 		HueValue, Saturation, BrightnessValue = Color:ToHSV()
 		Render(false)
+	end
+
+	function ColorPopup.Open(Anchor, Color, Callback)
+		ColorPopup.Callback = nil
+		ColorPopup.SetColor(Color)
 		if Popup.Open(Anchor) then
 			ColorPopup.Callback = Callback
 		end
@@ -2226,6 +2230,7 @@ function Container:Row(Height, Auto)
 	})
 end
 
+local ThemeFlag
 function Container:RegisterFlag(Name, Opts, Save, Load)
 	if Opts.Flag == false then return end
 	local Flag = Opts.Flag or (self.Path .. "/" .. Name)
@@ -2235,6 +2240,7 @@ function Container:RegisterFlag(Name, Opts, Save, Load)
 		Flag = Flag .. "#" .. I
 	end
 	Flags[Flag] = { Save = Save, Load = Load }
+	if Name == "Theme" then ThemeFlag = Flag end
 end
 
 local function RightControls(Row)
@@ -2266,10 +2272,13 @@ local function ColorSwatch(Parent, Color, OnChanged)
 		Parent = Parent,
 	}, { Corner(3), Stroke() })
 	local Scale = Create("UIScale", { Parent = Swatch })
-	local function Set(NewColor)
+	local function Set(NewColor, Silent)
 		Current = NewColor
 		Tween(Swatch, { BackgroundColor3 = NewColor }, 0.15)
-		if OnChanged then OnChanged(NewColor) end
+		if ColorPopup.Popup.Anchor == Swatch and ColorPopup.Popup.Frame.Visible then
+			ColorPopup.SetColor(NewColor)
+		end
+		if OnChanged and not Silent then OnChanged(NewColor) end
 	end
 	Connect(Swatch.MouseEnter, function() Tween(Scale, { Scale = 1.08 }, 0.15) end)
 	Connect(Swatch.MouseLeave, function() Tween(Scale, { Scale = 1 }, 0.15) end)
@@ -2822,11 +2831,17 @@ function Container:Color(Name, Opts)
 	Opts = Opts or {}
 	local Row = self:Row(17)
 	Label({ Text = Name, Color = "SubText", Size = UDim2.new(1, -40, 1, 0), Parent = Row })
-	local _, Get, Set = ColorSwatch(RightControls(Row), Opts.Default or Color3.new(1, 1, 1), function(Color)
+	local IsAccent = Name == "Accent Color"
+	local _, Get, Set = ColorSwatch(RightControls(Row), IsAccent and Theme.Accent or Opts.Default or Color3.new(1, 1, 1), function(Color)
 		if Opts.Callback then task.spawn(Opts.Callback, Color) end
 	end)
+	if IsAccent then
+		OnTheme(function()
+			if Get() ~= Theme.Accent then Set(Theme.Accent, true) end
+		end)
+	end
 	self:RegisterFlag(Name, Opts, function()
-		return Get():ToHex()
+		return (IsAccent and Theme.Accent or Get()):ToHex()
 	end, function(Hex)
 		Set(DecodeColor(Hex, Get()))
 	end)
@@ -3144,9 +3159,11 @@ local function RefreshTheme(Duration)
 	for _, Fn in ThemeCallbacks do Fn() end
 end
 
+local PendingAccent
 local function ApplyTheme(Name)
 	local Palette = Themes[Name]
 	if not Palette then return end
+	if PendingAccent then PendingAccent:Disconnect(); PendingAccent = nil end
 	for K, V in Palette do Theme[K] = V end
 	RefreshTheme()
 	Notify({ Content = T("%s mode applied."):format(T(Name)), Duration = 2.5 })
@@ -3162,17 +3179,12 @@ local function SetLanguage(Name)
 	Notify({ Content = T("Language set to English."):gsub("English", T(Name)), Duration = 2.5 })
 end
 
-local PendingAccent
 local function SetAccent(Color)
-	local Scheduled = PendingAccent ~= nil
-	PendingAccent = Color
-	if Scheduled then return end
-	task.defer(function()
-		RunService.RenderStepped:Wait()
-		local Accent = PendingAccent
+	if typeof(Color) ~= "Color3" or Theme.Accent == Color then return end
+	Theme.Accent = Color
+	if PendingAccent then return end
+	PendingAccent = RunService.RenderStepped:Once(function()
 		PendingAccent = nil
-		for _, Palette in Themes do Palette.Accent = Accent end
-		Theme.Accent = Accent
 		RefreshTheme(0.15)
 	end)
 end
@@ -3217,8 +3229,11 @@ end
 
 function Config.Load(Name)
 	local Decoded = HttpService:JSONDecode(readfile(ConfigPath(Name)))
+	local Data = Decoded.Flags or {}
 	local Failed = 0
-	for Flag, Value in Decoded.Flags or {} do
+	if ThemeFlag and Data[ThemeFlag] ~= nil and not pcall(Flags[ThemeFlag].Load, Data[ThemeFlag]) then Failed += 1 end
+	for Flag, Value in Data do
+		if Flag == ThemeFlag then continue end
 		local Entry = Flags[Flag]
 		if Entry and not pcall(Entry.Load, Value) then Failed += 1 end
 	end
@@ -3342,6 +3357,7 @@ local EspSettings = {
 local Library
 
 local function Unload()
+	if PendingAccent then PendingAccent:Disconnect(); PendingAccent = nil end
 	RestoreMenuMouse()
 	for _, C in Connections do C:Disconnect() end
 	table.clear(Connections)
