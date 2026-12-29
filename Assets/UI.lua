@@ -1763,6 +1763,21 @@ local function CreateMinimap(GuiName)
 		Size = UDim2.fromOffset(208, 232), Position = UDim2.new(1, -228, 0, 90),
 		Theme = { BackgroundColor3 = "Background", BackgroundTransparency = "BackgroundTransparency" },
 	}, { Corner(8), Stroke("Outline"), Create("UIDragDetector", {}) })
+	local PositionFlag = {
+		Save = function()
+			local Position = Frame.Position
+			return {
+				XScale = Position.X.Scale, XOffset = Position.X.Offset,
+				YScale = Position.Y.Scale, YOffset = Position.Y.Offset,
+			}
+		end,
+		Load = function(Data)
+			if type(Data) ~= "table" or type(Data.XScale) ~= "number" or type(Data.XOffset) ~= "number"
+				or type(Data.YScale) ~= "number" or type(Data.YOffset) ~= "number" then return end
+			Frame.Position = UDim2.new(Data.XScale, Data.XOffset, Data.YScale, Data.YOffset)
+		end,
+	}
+	Flags["MinimapPosition"] = PositionFlag
 	Label({ Text = "Minimap", FontFace = FontBold, Position = UDim2.fromOffset(10, 0),
 		Size = UDim2.new(1, -20, 0, 30), Parent = Frame })
 	local Map = Create("Frame", {
@@ -1770,7 +1785,7 @@ local function CreateMinimap(GuiName)
 		BorderSizePixel = 0, ClipsDescendants = true, Parent = Frame,
 		BackgroundColor3 = Color3.fromRGB(58, 88, 102),
 	})
-	local Hint = Label({ Text = "Open the game map", TextWrapped = true,
+	local Hint = Label({ Text = "Map available only in survival", TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Center, Size = Map.Size, Position = Map.Position, Parent = Frame, ZIndex = 2 })
 	local Zoom = 8
 	local Terrain = Create("Frame", {
@@ -1881,6 +1896,7 @@ local function CreateMinimap(GuiName)
 		end
 	end
 	Frame.Destroying:Connect(function()
+		if Flags["MinimapPosition"] == PositionFlag then Flags["MinimapPosition"] = nil end
 		Clear(Connections)
 		Clear(Images)
 	end)
@@ -3257,16 +3273,39 @@ end
 
 local MenuKey = Enum.KeyCode.RightShift
 local MenuToken = 0
+local SavedMouseBehavior, SavedMouseIcon
+
+local function UnlockMenuMouse()
+	if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+	if not UserInputService.MouseIconEnabled then UserInputService.MouseIconEnabled = true end
+end
+
+local function RestoreMenuMouse()
+	if SavedMouseBehavior == nil then return end
+	RunService:UnbindFromRenderStep("NyxonMenuMouse")
+	UserInputService.MouseBehavior = SavedMouseBehavior
+	UserInputService.MouseIconEnabled = SavedMouseIcon
+	SavedMouseBehavior, SavedMouseIcon = nil, nil
+end
 
 local function SetMenuOpen(V)
 	MenuOpen = V
 	MenuToken += 1
 	local Token = MenuToken
 	if V then
+		if SavedMouseBehavior == nil and UserInputService.MouseEnabled then
+			SavedMouseBehavior = UserInputService.MouseBehavior
+			SavedMouseIcon = UserInputService.MouseIconEnabled
+			UnlockMenuMouse()
+			RunService:BindToRenderStep("NyxonMenuMouse", Enum.RenderPriority.Last.Value, UnlockMenuMouse)
+		end
 		Main.Visible = true
 		Tween(Main, { GroupTransparency = 0 }, 0.28)
 		Tween(MainScale, { Scale = 1 }, 0.28)
 	else
+		RestoreMenuMouse()
 		ClosePopups()
 		Tween(Main, { GroupTransparency = 1 }, 0.2)
 		Tween(MainScale, { Scale = 0.96 }, 0.2)
@@ -3303,6 +3342,7 @@ local EspSettings = {
 local Library
 
 local function Unload()
+	RestoreMenuMouse()
 	for _, C in Connections do C:Disconnect() end
 	table.clear(Connections)
 	pcall(function() cloneref(game:GetService("ContextActionService")):UnbindAction("NyxonPreviewZoom") end)
@@ -3402,31 +3442,10 @@ local function HasRealParts(Model)
 	return false
 end
 
-local function LoadPreviewFont()
-	local Path = "Nyxon/assets/ProggyClean.ttf"
-	local Face = "Nyxon/assets/ProggyClean.font"
-	if not isfile(Path) then
-		local Data = game:HttpGet("https://raw.githubusercontent.com/bluescan/proggyfonts/master/ProggyOriginal/ProggyClean.ttf")
-		assert(Data:sub(1, 4) == "\0\1\0\0", "Invalid ProggyClean font")
-		writefile(Path, Data)
-	end
-	local Info = HttpService:JSONEncode({
-		name = "ProggyClean",
-		faces = { { name = "Regular", weight = 400, style = "Normal", assetId = getcustomasset(Path) } },
-	})
-	if not isfile(Face) or readfile(Face) ~= Info then writefile(Face, Info) end
-	return Font.new(getcustomasset(Face), Enum.FontWeight.Regular, Enum.FontStyle.Normal)
-end
-
 local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 	local PreviewWidth, Gap = 280, 10
 	local PreviewDistance = "24m"
-	local TextSizeEsp, TextStep = 13, 16
-	local Loaded, PreviewFont = pcall(LoadPreviewFont)
-	if not Loaded then
-		warn("[UI] ProggyClean: " .. tostring(PreviewFont))
-		PreviewFont = Font.fromEnum(Enum.Font.Code)
-	end
+	local TextStep = TextSize + 4
 	local CameraDistance, CameraFov = 12.5, 40
 
 	local PreviewWindow = Create("Frame", {
@@ -3508,25 +3527,20 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 		BackgroundTransparency = 1, ClipsDescendants = true, Visible = false,
 		Position = Canvas.Position, Size = Canvas.Size, ZIndex = 2, Parent = PreviewWindow,
 	})
-	local Texts, BoldTexts = {}, {}
+	local Texts = {}
 	for _, Key in { "Name", "Distance", "Tool", "Health" } do
 		Texts[Key] = Create("TextLabel", {
 			BackgroundTransparency = 1,
-			FontFace = PreviewFont,
-			TextSize = TextSizeEsp,
+			FontFace = MainFont,
+			TextSize = TextSize,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
+			TextYAlignment = Enum.TextYAlignment.Center,
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, TextSizeEsp),
+			Size = UDim2.fromOffset(0, TextStep),
 			Visible = false,
 			ZIndex = 7,
 			Parent = TextLayer,
 		})
-		local Bold = Texts[Key]:Clone()
-		Bold.TextStrokeTransparency = 1
-		Bold.ZIndex = 8
-		Bold.Parent = TextLayer
-		BoldTexts[Key] = Bold
 	end
 	local Status = Label({
 		Text = "ESP disabled",
@@ -4172,13 +4186,13 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 		}
 		local LeftCursor, RightCursor = By, By
 		local TextOpacity = (1 - Panel.GroupTransparency) * (1 - Overlay.GroupTransparency)
+		local PreviewFont = S.Bold_Text and FontBold or MainFont
 		for _, Key in { "Name", "Distance", "Tool", "Health" } do
 			local ElementSettings = S[Key]
 			local TextObject = Texts[Key]
-			local Bold = BoldTexts[Key]
 			TextObject.Visible = ElementSettings.Enabled
-			Bold.Visible = ElementSettings.Enabled and S.Bold_Text == true
 			if ElementSettings.Enabled then
+				TextObject.FontFace = PreviewFont
 				TextObject.Text = Values[Key]
 				TextObject.TextColor3 = Key == "Health" and HbColor or ElementSettings.Color
 				TextObject.TextStrokeColor3 = ElementSettings.OutlineColor or Color3.new(0, 0, 0)
@@ -4204,13 +4218,6 @@ local function BuildEspPreviewWindow(S, VisualsTab, OnPositionChanged)
 					TextObject.AnchorPoint = Vector2.new(0, 0)
 					TextObject.Position = UDim2.fromOffset(RightEdge, RightCursor)
 					RightCursor += TextStep
-				end
-				if Bold.Visible then
-					Bold.Text = TextObject.Text
-					Bold.TextColor3 = TextObject.TextColor3
-					Bold.TextTransparency = TextObject.TextTransparency
-					Bold.AnchorPoint = TextObject.AnchorPoint
-					Bold.Position = TextObject.Position + UDim2.fromOffset(1, 0)
 				end
 			end
 		end
