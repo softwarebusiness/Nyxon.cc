@@ -1772,10 +1772,15 @@ local function CreateMinimap(GuiName)
 	})
 	local Hint = Label({ Text = "Open the game map", TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Center, Size = Map.Size, Position = Map.Position, Parent = Frame, ZIndex = 2 })
-	local Terrain = Create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = Map })
+	local Zoom = 8
+	local Terrain = Create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(Zoom, Zoom), BackgroundTransparency = 1, Parent = Map,
+	})
 	local Marker = Create("Frame", {
 		Name = "LocalPlayer", Visible = false, BackgroundTransparency = 1, ZIndex = 14,
-		AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(28, 28), Parent = Map,
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(28, 28), Parent = Map,
 	}, { Create("UIScale", { Scale = 0.62 }) })
 	local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local Span = 10240
@@ -1786,7 +1791,7 @@ local function CreateMinimap(GuiName)
 		if not Marker.Visible then return end
 		local Position = Root.Position
 		local Look = (workspace.CurrentCamera or Root).CFrame.LookVector
-		Marker.Position = UDim2.fromScale(0.5 + Position.X / Span, 0.5 + Position.Z / Span)
+		Terrain.Position = UDim2.fromScale(0.5 - Position.X * Zoom / Span, 0.5 - Position.Z * Zoom / Span)
 		Marker.Rotation = math.deg(math.atan2(Look.X, -Look.Z))
 	end
 	local Connections, Images = {}, {}
