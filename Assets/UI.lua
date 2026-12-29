@@ -1802,6 +1802,7 @@ local function CreateMinimap(GuiName)
 		Size = UDim2.fromOffset(28, 28), Parent = Map,
 	}, { Create("UIScale", { Scale = 0.62 }) })
 	local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	GuiName = GuiName or "MapGui"
 	local Span = 10240
 	local function UpdateMarker()
 		local Character = Players.LocalPlayer.Character
@@ -1819,6 +1820,90 @@ local function CreateMinimap(GuiName)
 		for _, Connection in List do Connection:Disconnect() end
 		table.clear(List)
 	end
+	local Island, Loading, Generation = nil, false, 0
+	local FailedPicture
+	local function DrawTiles()
+		local Picture = workspace:GetAttribute("MapPicture")
+		if workspace:GetAttribute("MapPictureOff") == true or type(Picture) ~= "string" or Picture == FailedPicture then return false end
+		local Tiles = {}
+		for Entry in Picture:gmatch("[^,]+") do
+			local Id = Entry:match("^%s*(.-)%s*$")
+			if Id:match("^%d+$") then Id = "rbxassetid://" .. Id end
+			if Id:match("^rbxasset") or Id:match("^https?://") then table.insert(Tiles, Id) end
+		end
+		local Side = math.floor(math.sqrt(#Tiles))
+		if Side == 0 or Side * Side ~= #Tiles then return false end
+		for I, Id in Tiles do
+			Create("ImageLabel", {
+				Image = Id, BackgroundTransparency = 1, BorderSizePixel = 0,
+				Position = UDim2.fromScale((I - 1) % Side / Side, math.floor((I - 1) / Side) / Side),
+				Size = UDim2.new(1 / Side, 1, 1 / Side, 1), Parent = Terrain,
+			})
+		end
+		return Picture
+	end
+	local function DrawIsland(Data)
+		local N, Pixels = Data.N, Data.buf
+		local Colors = {
+			[0] = Color3.fromRGB(58, 88, 102), Color3.fromRGB(206, 192, 146),
+			Color3.fromRGB(112, 126, 78), Color3.fromRGB(228, 231, 233),
+			Color3.fromRGB(132, 126, 116), Color3.fromRGB(128, 106, 78),
+			Color3.fromRGB(104, 104, 98), Color3.fromRGB(204, 166, 112),
+		}
+		local Shallow = Color3.fromRGB(96, 132, 136)
+		local function Sample(X, Y)
+			local Offset = (Y * N + X) * 2
+			local Kind = buffer.readu8(Pixels, Offset)
+			local Height = buffer.readu8(Pixels, Offset + 1) - 64
+			if Kind == 0 then return Shallow:Lerp(Colors[0], math.clamp(-Height / 22, 0, 1)) end
+			local Color = Colors[Kind] or Colors[6]
+			local Light = 1 - math.clamp(Height / 70, 0, 1) * 0.2
+			return Color3.new(Color.R * Light, Color.G * Light, Color.B * Light)
+		end
+		local Size = math.min(N, 192)
+		for Row = 0, Size - 1 do
+			local Y = math.floor(Row * N / Size)
+			for Start = 0, Size - 1, 16 do
+				local Width = math.min(16, Size - Start)
+				local Keys = table.create(Width + 1)
+				for I = 0, Width do
+					local X = math.min(N - 1, math.floor((Start + I) * N / Size))
+					Keys[I + 1] = ColorSequenceKeypoint.new(I / Width, Sample(X, Y))
+				end
+				Create("Frame", {
+					BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1),
+					Position = UDim2.fromScale(Start / Size, Row / Size),
+					Size = UDim2.new(Width / Size, 1, 1 / Size, 1), Parent = Terrain,
+				}, { Create("UIGradient", { Color = ColorSequence.new(Keys) }) })
+			end
+		end
+		Span = type(Data.size) == "number" and Data.size > 0 and Data.size or 10240
+	end
+	local function LoadIsland()
+		if Loading then return end
+		local MapData = game:GetService("ReplicatedStorage"):FindFirstChild("MapData")
+		local GetImage = MapData and MapData:FindFirstChild("GetImage")
+		if not GetImage or not GetImage:IsA("RemoteFunction") then return end
+		Loading = true
+		Hint.Text = "Loading map..."
+		local Token = Generation
+		task.spawn(function()
+			local Ok, Data = pcall(GetImage.InvokeServer, GetImage)
+			if Token ~= Generation or not Frame.Parent then return end
+			Loading = false
+			Hint.Text = "Map available only in survival"
+			local N = Ok and type(Data) == "table" and Data.N
+			if type(N) ~= "number" or N < 1 or N % 1 ~= 0 or typeof(Data.buf) ~= "buffer" or buffer.len(Data.buf) < N * N * 2 then
+				return
+			end
+			if not PlayerGui:FindFirstChild(GuiName) then return end
+			Island = Data
+			if not Frame.Visible or not Hint.Visible then return end
+			DrawIsland(Island)
+			Hint.Visible = false
+			UpdateMarker()
+		end)
+	end
 	local function Refresh()
 		Pending = false
 		if not Frame.Parent or not Frame.Visible then return end
@@ -1827,11 +1912,25 @@ local function CreateMinimap(GuiName)
 		for _, Child in Marker:GetChildren() do
 			if Child:IsA("GuiObject") then Child:Destroy() end
 		end
-		local Gui = PlayerGui:FindFirstChild(GuiName or "MapGui")
+		local Gui = PlayerGui:FindFirstChild(GuiName)
 		local View = Gui and Gui:FindFirstChild("View", true)
 		local Canvas = View and View:FindFirstChild("Canvas")
-		local Found = false
-		local Tiled = false
+		local Picture = DrawTiles()
+		local Tiled = Picture ~= false
+		local Found = Tiled
+		if Picture then
+			local Tiles = Terrain:GetChildren()
+			task.delay(10, function()
+				if not Frame.Parent or not Frame.Visible or Tiles[1].Parent ~= Terrain then return end
+				for _, Tile in Tiles do
+					if not Tile.IsLoaded then
+						FailedPicture = Picture
+						Refresh()
+						break
+					end
+				end
+			end)
+		end
 		if Canvas and Canvas:IsA("Frame") then
 			Map.BackgroundColor3 = Canvas.BackgroundColor3
 			for _, Layer in Canvas:GetChildren() do
@@ -1846,9 +1945,9 @@ local function CreateMinimap(GuiName)
 						end
 					end
 				end
-				if not Layer:IsA("Frame") or Layer.ZIndex ~= 1 then continue end
+				if Found or not Layer:IsA("Frame") or Layer.ZIndex ~= 1 then continue end
 				for _, Source in Layer:GetChildren() do
-					if Source:IsA("ImageLabel") and (Source.Name == "Island" or Source.Name:match("^Tile%d+_%d+$")) then
+					if Source:IsA("ImageLabel") and (Source.Name == "Island" or (not FailedPicture and not workspace:GetAttribute("MapPictureOff") and Source.Name:match("^Tile%d+_%d+$"))) then
 						Tiled = Tiled or Source.Name ~= "Island"
 						local Image = Create("ImageLabel", {
 							BackgroundTransparency = 1, Size = Source.Size, Position = Source.Position,
@@ -1874,11 +1973,27 @@ local function CreateMinimap(GuiName)
 		end
 		local Extent = workspace:GetAttribute("MapPictureExtent")
 		Span = Tiled and 2 * (typeof(Extent) == "number" and Extent > 0 and Extent or 5504) or 10240
+		if not Tiled and Island and type(Island.size) == "number" and Island.size > 0 then Span = Island.size end
+		if not Found and Gui and Island then
+			DrawIsland(Island)
+			Found = true
+		end
 		Hint.Visible = not Found
+		if not Found and Gui then LoadIsland() end
 		UpdateMarker()
 	end
+	local function Invalidate()
+		Generation += 1
+		Island, Loading, FailedPicture = nil, false, nil
+		Hint.Text = "Map available only in survival"
+		Refresh()
+	end
 	local function Changed(Item)
-		if Pending or not (Item.Name == (GuiName or "MapGui") or Item.Name == "Island" or Item.Name:match("^Tile%d+_%d+$") or Item:IsA("UIGradient") and Item:FindFirstAncestor(GuiName or "MapGui")) then return end
+		if Pending then return end
+		if Item.Name ~= GuiName then
+			if not (Item.Name == "Island" or Item.Name == "Arrow" or Item.Name:match("^Tile%d+_%d+$") or Item:IsA("UIGradient")) then return end
+			if not Item:FindFirstAncestor(GuiName) then return end
+		end
 		Pending = true
 		task.defer(Refresh)
 	end
@@ -1894,12 +2009,16 @@ local function CreateMinimap(GuiName)
 			Connections[3] = RunService.RenderStepped:Connect(UpdateMarker)
 			Connections[4] = workspace:GetAttributeChangedSignal("MapArrowImage"):Connect(function() task.defer(Refresh) end)
 			Connections[5] = workspace:GetAttributeChangedSignal("MapPictureExtent"):Connect(Refresh)
+			Connections[6] = workspace:GetAttributeChangedSignal("MapPicture"):Connect(Invalidate)
+			Connections[7] = workspace:GetAttributeChangedSignal("MapPictureOff"):Connect(Invalidate)
 			Refresh()
 		else
 			Terrain:ClearAllChildren()
 		end
 	end
 	Frame.Destroying:Connect(function()
+		Generation += 1
+		Island = nil
 		if Flags["MinimapPosition"] == PositionFlag then Flags["MinimapPosition"] = nil end
 		Clear(Connections)
 		Clear(Images)
