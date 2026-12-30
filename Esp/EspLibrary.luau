@@ -83,21 +83,21 @@ local Skeleton_Max
 
 getgenv().ESP = {
     Settings = {
-        Enabled = true,
-        Bold_Text = true,
+        Enabled = false,
+        Bold_Text = false,
         Team_Check = false,
         Self_Esp = false,
         Visible_Check = false,
         Maximal_Distance = 3000,
-        Box = {Enabled = true, Color = Color3.new(1, 1, 1), Transparency = 0},
-        Box_Outline = {Enabled = true, Color = Color3.new(0, 0, 0), Transparency = 0, Outline_Size = 1},
-        Healthbar = {Enabled = true, Position = "Left", Color = Color3.new(1, 1, 1), Color_Lerp = Color3.fromRGB(65, 145, 255)},
-        Name = {Enabled = true, Position = "Top", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
-        Distance = {Enabled = true, Position = "Bottom", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
-        Tool = {Enabled = true, Position = "Right", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
-        Health = {Enabled = true, Position = "Right", Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
-        Skeleton = {Enabled = true, Color = Color3.new(1, 1, 1), Transparency = 0, Thickness = 1},
-        Image = {Enabled = true, Image = "DaitakuHelios"},
+        Box = {Enabled = false, Color = Color3.new(1, 1, 1), Transparency = 0},
+        Box_Outline = {Enabled = false, Color = Color3.new(0, 0, 0), Transparency = 0, Outline_Size = 1},
+        Healthbar = {Enabled = false, Position = "Left", Color = Color3.new(1, 1, 1), Color_Lerp = Color3.fromRGB(65, 145, 255)},
+        Name = {Enabled = false, Position = "Top", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
+        Distance = {Enabled = false, Position = "Bottom", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
+        Tool = {Enabled = false, Position = "Right", Color = Color3.new(1, 1, 1), Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
+        Health = {Enabled = false, Position = "Right", Transparency = 0, OutlineColor = Color3.new(0, 0, 0)},
+        Skeleton = {Enabled = false, Color = Color3.new(1, 1, 1), Transparency = 0, Thickness = 1},
+        Image = {Enabled = false, Image = "DaitakuHelios"},
     },
     Objects = {},
     Overrides = {},
@@ -679,14 +679,14 @@ do -- ESP Functions
         Components.Box_Outline = Framework:Draw("Square", {Thickness = 3, ZIndex = 1})
         Components.Healthbar = Framework:Draw("Square", {Thickness = 1, ZIndex = 2, Filled = true})
         Components.Healthbar_Outline = Framework:Draw("Square", {Thickness = 3, ZIndex = 1, Filled = true})
-        Components.Name = Framework:Draw("Text", {Text = Instance.Name, Font = 2, Size = 13, Outline = true, Center = true})
-        Components.NameBold = Framework:Draw("Text", {Text = Instance.Name, Font = 2, Size = 13, Center = true})
-        Components.Distance = Framework:Draw("Text", {Font = 2, Size = 13, Outline = true, Center = true})
-        Components.DistanceBold = Framework:Draw("Text", {Font = 2, Size = 13, Center = true})
-        Components.Tool = Framework:Draw("Text", {Font = 2, Size = 13, Outline = true, Center = true})
-        Components.ToolBold = Framework:Draw("Text", {Font = 2, Size = 13, Center = true})
-        Components.Health = Framework:Draw("Text", {Font = 2, Size = 13, Outline = true, Center = true})
-        Components.HealthBold = Framework:Draw("Text", {Font = 2, Size = 13, Center = true})
+        Components.Name = Framework:Draw("Text", {Text = Instance.Name, Font = 3, Size = 13, Outline = true, Center = true})
+        Components.NameBold = Framework:Draw("Text", {Text = Instance.Name, Font = 3, Size = 13, Center = true})
+        Components.Distance = Framework:Draw("Text", {Font = 3, Size = 13, Outline = true, Center = true})
+        Components.DistanceBold = Framework:Draw("Text", {Font = 3, Size = 13, Center = true})
+        Components.Tool = Framework:Draw("Text", {Font = 3, Size = 13, Outline = true, Center = true})
+        Components.ToolBold = Framework:Draw("Text", {Font = 3, Size = 13, Center = true})
+        Components.Health = Framework:Draw("Text", {Font = 3, Size = 13, Outline = true, Center = true})
+        Components.HealthBold = Framework:Draw("Text", {Font = 3, Size = 13, Center = true})
         Components.Image = Framework:Draw("Image", {Data = Images[ESP.Current_Image]})
         Components.Skeleton = {}
         for i = 1, Skeleton_Max do
